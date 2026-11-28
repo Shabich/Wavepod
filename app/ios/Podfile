@@ -24,6 +24,8 @@ target 'Wavepod' do
   )
 
   post_install do |installer|
+    # MapLibre native SDK is a Swift package: link it to the app and the pod.
+    $MLRN.post_install(installer)
     react_native_post_install(
       installer,
       config[:reactNativePath],
