@@ -78,6 +78,10 @@ Instructions pour travailler sur Wavepod. Le document de référence est `WAVEPO
 | AEAD | Chiffrement authentifié (ChaCha20-Poly1305, AES-GCM…) |
 | Pod | Groupe de personnes à portée radio, l'unité sociale de Wavepod |
 
+## Cartes
+
+`npm run maps:build` produit les cartes hors ligne (un fichier PMTiles par département, dans `app/tools/maps/out/`, non versionné) et met à jour `src/maps/sizes.json`. `-- --upload` les publie dans la release GitHub `maps-v1` : c'est une publication, à lancer seulement à la demande du porteur du projet. Nécessite `pmtiles` (Homebrew).
+
 ## Simulation
 
 `app/tools/sim/` fait tourner deux nœuds `meshtasticd --sim` dans Docker (`npm run sim:start`, `npm run sim:test`). À lancer après toute modification de l'adaptateur Meshtastic ou du moteur de livraison. `npm run sim:start -- --raw` démarre des nœuds neufs (région `UNSET`) pour tester la configuration avec `tools/sim/provision-check.ts`. Limites : pas de BLE, pas de radio, pas de PKI Meshtastic (voir `app/tools/sim/README.md`).

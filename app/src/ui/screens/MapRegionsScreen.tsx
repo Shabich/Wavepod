@@ -1,21 +1,30 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
-  ScrollView,
+  FlatList,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
 import type { AppServices } from '../../app/services';
-import type { Catalog, InstalledRegion, RegionEntry } from '../../maps/regions';
+import {
+  REGIONS,
+  contains,
+  searchRegions,
+  type InstalledRegion,
+  type RegionEntry,
+} from '../../maps/regions';
+import { currentPosition } from '../../location/gps';
 import { Header, PrimaryButton } from '../components';
 import { useStyles, useTheme, type Colors } from '../theme';
 
-const mb = (bytes: number) =>
-  bytes >= 1e9
+const size = (bytes?: number) =>
+  bytes === undefined
+    ? ''
+    : bytes >= 1e9
     ? `${(bytes / 1e9).toFixed(1)} Go`
-    : `${Math.round(bytes / 1e6)} Mo`;
+    : `${Math.max(1, Math.round(bytes / 1e6))} Mo`;
 
 export function MapRegionsScreen({
   s,
@@ -26,47 +35,47 @@ export function MapRegionsScreen({
 }) {
   const { ui, colors, scheme } = useTheme();
   const styles = useStyles(makeStyles);
-  const [url, setUrl] = useState('');
-  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [query, setQuery] = useState('');
+  const [nearby, setNearby] = useState<RegionEntry[] | null>(null);
+  const [locating, setLocating] = useState(false);
   const [installed, setInstalled] = useState<InstalledRegion[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<{ id: string; progress: number } | null>(
     null,
   );
 
   const refresh = useCallback(() => s.maps.installed().then(setInstalled), [s]);
-
-  const load = useCallback(async () => {
-    setError(null);
-    setLoading(true);
-    try {
-      setCatalog(await s.maps.fetchCatalog());
-    } catch (e) {
-      setCatalog(null);
-      setError(
-        String((e as Error).message) === 'no catalog configured'
-          ? 'Indique l’adresse du catalogue de cartes.'
-          : `Catalogue injoignable : ${String((e as Error).message ?? e)}`,
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [s]);
-
   useEffect(() => {
     refresh();
-    s.maps.catalogUrl().then(u => {
-      setUrl(u);
-      if (u) load();
-    });
-  }, [s, refresh, load]);
+  }, [refresh]);
 
-  const download = (r: RegionEntry) => {
-    if (!catalog) return;
+  const have = useMemo(() => new Set(installed.map(r => r.id)), [installed]);
+  const list = useMemo(
+    () => searchRegions(query, nearby ?? REGIONS),
+    [query, nearby],
+  );
+
+  const aroundMe = async () => {
+    setLocating(true);
+    try {
+      const p = await currentPosition();
+      setNearby(REGIONS.filter(r => contains(r.bbox, p.latitude, p.longitude)));
+      setQuery('');
+    } catch (err) {
+      Alert.alert(
+        'Position indisponible',
+        String((err as Error).message ?? err),
+      );
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  const download = (r: RegionEntry) =>
     Alert.alert(
       `Télécharger ${r.name} ?`,
-      `${mb(r.bytes)} à télécharger. Préfère le Wi-Fi.`,
+      `${
+        r.bytes !== undefined ? `${size(r.bytes)} à télécharger. ` : ''
+      }Préfère le Wi-Fi et garde l’application ouverte.`,
       [
         { text: 'Annuler', style: 'cancel' },
         {
@@ -74,14 +83,12 @@ export function MapRegionsScreen({
           onPress: async () => {
             setBusy({ id: r.id, progress: 0 });
             try {
-              await s.maps.install(catalog, r, p =>
-                setBusy({ id: r.id, progress: p }),
-              );
+              await s.maps.install(r, p => setBusy({ id: r.id, progress: p }));
               await refresh();
-            } catch (e) {
+            } catch (err) {
               Alert.alert(
                 'Téléchargement interrompu',
-                String((e as Error).message ?? e),
+                String((err as Error).message ?? err),
               );
             } finally {
               setBusy(null);
@@ -90,10 +97,9 @@ export function MapRegionsScreen({
         },
       ],
     );
-  };
 
-  const remove = (r: InstalledRegion) =>
-    Alert.alert(`Supprimer ${r.name} ?`, `Libère ${mb(r.bytes)}.`, [
+  const remove = (r: RegionEntry) =>
+    Alert.alert(`Supprimer la carte ${r.name} ?`, undefined, [
       { text: 'Annuler', style: 'cancel' },
       {
         text: 'Supprimer',
@@ -105,61 +111,58 @@ export function MapRegionsScreen({
       },
     ]);
 
-  const have = new Set(installed.map(r => r.id));
-
   return (
     <View style={ui.screen}>
       <Header title="Cartes hors ligne" onBack={back} />
-      <ScrollView contentContainerStyle={styles.list}>
-        <Text style={ui.heading}>Sur ce téléphone</Text>
-        {installed.length === 0 ? (
-          <Text style={ui.muted}>Aucune région téléchargée.</Text>
-        ) : (
-          installed.map(r => (
-            <View key={r.id} style={[ui.card, ui.row]}>
-              <View style={styles.flex}>
-                <Text style={ui.body}>{r.name}</Text>
-                <Text style={ui.muted}>
-                  {mb(r.bytes)}
-                  {r.updated ? ` · données du ${r.updated}` : ''}
-                </Text>
-              </View>
-              <PrimaryButton
-                title="Supprimer"
-                kind="secondary"
-                onPress={() => remove(r)}
-              />
-            </View>
-          ))
-        )}
-
-        <Text style={ui.heading}>Régions disponibles</Text>
-        <View style={ui.row}>
-          <TextInput
-            style={[ui.input, styles.flex]}
-            value={url}
-            onChangeText={setUrl}
-            placeholder="Adresse du catalogue (https://…/catalog.json)"
-            placeholderTextColor={colors.placeholder}
-            keyboardAppearance={scheme}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-          />
+      <Text style={ui.muted}>
+        Une carte par département, à télécharger avant de partir. Elle marche
+        ensuite sans réseau.
+      </Text>
+      <View style={ui.row}>
+        <TextInput
+          style={[ui.input, styles.flex]}
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Département ou numéro"
+          placeholderTextColor={colors.placeholder}
+          keyboardAppearance={scheme}
+          autoCorrect={false}
+        />
+        {nearby ? (
           <PrimaryButton
-            title={loading ? '…' : 'Charger'}
-            disabled={loading || !url.trim()}
-            onPress={async () => {
-              await s.maps.setCatalogUrl(url);
-              await load();
-            }}
+            title="Tous"
+            kind="secondary"
+            onPress={() => setNearby(null)}
           />
-        </View>
-        {error && <Text style={ui.error}>{error}</Text>}
-        {catalog?.regions.map(r => {
+        ) : (
+          <PrimaryButton
+            title={locating ? '…' : 'Autour de moi'}
+            kind="secondary"
+            disabled={locating}
+            onPress={aroundMe}
+          />
+        )}
+      </View>
+      <FlatList
+        style={styles.flex}
+        data={list}
+        keyExtractor={r => r.id}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.list}
+        ListEmptyComponent={
+          <Text style={ui.muted}>
+            {nearby ? 'Aucun département autour de toi.' : 'Aucun résultat.'}
+          </Text>
+        }
+        ListFooterComponent={
+          <Text style={ui.muted}>Données © OpenStreetMap (licence ODbL).</Text>
+        }
+        renderItem={({ item: r }) => {
           const current = busy?.id === r.id;
+          const isInstalled = have.has(r.id);
           return (
-            <View key={r.id} style={[ui.card, ui.row]}>
+            <View style={[ui.card, ui.row]}>
+              <Text style={styles.code}>{r.code}</Text>
               <View style={styles.flex}>
                 <Text style={ui.body}>{r.name}</Text>
                 <Text style={ui.muted}>
@@ -167,29 +170,42 @@ export function MapRegionsScreen({
                     ? `Téléchargement… ${Math.round(
                         (busy?.progress ?? 0) * 100,
                       )} %`
-                    : `${mb(r.bytes)}${have.has(r.id) ? ' · installée' : ''}`}
+                    : [isInstalled ? 'Sur ce téléphone' : '', size(r.bytes)]
+                        .filter(Boolean)
+                        .join(' · ')}
                 </Text>
               </View>
-              <PrimaryButton
-                title={have.has(r.id) ? 'Mettre à jour' : 'Télécharger'}
-                kind={have.has(r.id) ? 'secondary' : 'primary'}
-                disabled={busy !== null}
-                onPress={() => download(r)}
-              />
+              {isInstalled ? (
+                <PrimaryButton
+                  title="Supprimer"
+                  kind="secondary"
+                  disabled={busy !== null}
+                  onPress={() => remove(r)}
+                />
+              ) : (
+                <PrimaryButton
+                  title="Télécharger"
+                  disabled={busy !== null}
+                  onPress={() => download(r)}
+                />
+              )}
             </View>
           );
-        })}
-        <Text style={ui.muted}>
-          Données © OpenStreetMap (licence ODbL). Garde l’application ouverte
-          pendant le téléchargement.
-        </Text>
-      </ScrollView>
+        }}
+      />
     </View>
   );
 }
 
-const makeStyles = (_c: Colors) =>
+const makeStyles = (c: Colors) =>
   StyleSheet.create({
     flex: { flex: 1 },
-    list: { gap: 10, paddingBottom: 24 },
+    list: { gap: 8, paddingBottom: 24 },
+    code: {
+      width: 30,
+      fontSize: 15,
+      fontWeight: '700',
+      color: c.accent,
+      fontVariant: ['tabular-nums'],
+    },
   });

@@ -1,0 +1,578 @@
+[
+  {
+    "id": "01-ain",
+    "code": "01",
+    "name": "Ain",
+    "bbox": [4.7, 45.59, 6.19, 46.54]
+  },
+  {
+    "id": "02-aisne",
+    "code": "02",
+    "name": "Aisne",
+    "bbox": [2.93, 48.81, 4.28, 50.09]
+  },
+  {
+    "id": "03-allier",
+    "code": "03",
+    "name": "Allier",
+    "bbox": [2.26, 45.91, 4.02, 46.83]
+  },
+  {
+    "id": "04-alpes-de-haute-provence",
+    "code": "04",
+    "name": "Alpes-de-Haute-Provence",
+    "bbox": [5.47, 43.64, 6.99, 44.68]
+  },
+  {
+    "id": "05-hautes-alpes",
+    "code": "05",
+    "name": "Hautes-Alpes",
+    "bbox": [5.39, 44.16, 7.1, 45.15]
+  },
+  {
+    "id": "06-alpes-maritimes",
+    "code": "06",
+    "name": "Alpes-Maritimes",
+    "bbox": [6.61, 43.46, 7.74, 44.39]
+  },
+  {
+    "id": "07-ardeche",
+    "code": "07",
+    "name": "Ardèche",
+    "bbox": [3.84, 44.24, 4.91, 45.39]
+  },
+  {
+    "id": "08-ardennes",
+    "code": "08",
+    "name": "Ardennes",
+    "bbox": [4.01, 49.21, 5.42, 50.19]
+  },
+  {
+    "id": "09-ariege",
+    "code": "09",
+    "name": "Ariège",
+    "bbox": [0.8, 42.55, 2.2, 43.34]
+  },
+  {
+    "id": "10-aube",
+    "code": "10",
+    "name": "Aube",
+    "bbox": [3.36, 47.9, 4.89, 48.74]
+  },
+  {
+    "id": "11-aude",
+    "code": "11",
+    "name": "Aude",
+    "bbox": [1.66, 42.63, 3.27, 43.48]
+  },
+  {
+    "id": "12-aveyron",
+    "code": "12",
+    "name": "Aveyron",
+    "bbox": [1.81, 43.67, 3.47, 44.96]
+  },
+  {
+    "id": "13-bouches-du-rhone",
+    "code": "13",
+    "name": "Bouches-du-Rhône",
+    "bbox": [4.21, 43.14, 5.83, 43.95]
+  },
+  {
+    "id": "14-calvados",
+    "code": "14",
+    "name": "Calvados",
+    "bbox": [-1.18, 48.73, 0.47, 49.45]
+  },
+  {
+    "id": "15-cantal",
+    "code": "15",
+    "name": "Cantal",
+    "bbox": [2.04, 44.59, 3.39, 45.5]
+  },
+  {
+    "id": "16-charente",
+    "code": "16",
+    "name": "Charente",
+    "bbox": [-0.49, 45.17, 0.97, 46.16]
+  },
+  {
+    "id": "17-charente-maritime",
+    "code": "17",
+    "name": "Charente-Maritime",
+    "bbox": [-1.59, 45.06, 0.03, 46.39]
+  },
+  {
+    "id": "18-cher",
+    "code": "18",
+    "name": "Cher",
+    "bbox": [1.75, 46.4, 3.1, 47.65]
+  },
+  {
+    "id": "19-correze",
+    "code": "19",
+    "name": "Corrèze",
+    "bbox": [1.2, 44.9, 2.55, 45.78]
+  },
+  {
+    "id": "21-cote-d-or",
+    "code": "21",
+    "name": "Côte-d'Or",
+    "bbox": [4.04, 46.88, 5.54, 48.06]
+  },
+  {
+    "id": "22-cotes-d-armor",
+    "code": "22",
+    "name": "Côtes-d'Armor",
+    "bbox": [-3.68, 48.01, -1.89, 48.89]
+  },
+  {
+    "id": "23-creuse",
+    "code": "23",
+    "name": "Creuse",
+    "bbox": [1.35, 45.64, 2.64, 46.48]
+  },
+  {
+    "id": "24-dordogne",
+    "code": "24",
+    "name": "Dordogne",
+    "bbox": [-0.07, 44.55, 1.47, 45.74]
+  },
+  {
+    "id": "25-doubs",
+    "code": "25",
+    "name": "Doubs",
+    "bbox": [5.67, 46.53, 7.09, 47.59]
+  },
+  {
+    "id": "26-drome",
+    "code": "26",
+    "name": "Drôme",
+    "bbox": [4.62, 44.09, 5.85, 45.37]
+  },
+  {
+    "id": "27-eure",
+    "code": "27",
+    "name": "Eure",
+    "bbox": [0.27, 48.64, 1.83, 49.51]
+  },
+  {
+    "id": "28-eure-et-loir",
+    "code": "28",
+    "name": "Eure-et-Loir",
+    "bbox": [0.74, 47.93, 2.02, 48.97]
+  },
+  {
+    "id": "29-finistere",
+    "code": "29",
+    "name": "Finistère",
+    "bbox": [-5.13, 47.74, -3.36, 48.75]
+  },
+  {
+    "id": "2a-corse-du-sud",
+    "code": "2A",
+    "name": "Corse-du-Sud",
+    "bbox": [8.53, 41.34, 9.43, 42.41]
+  },
+  {
+    "id": "2b-haute-corse",
+    "code": "2B",
+    "name": "Haute-Corse",
+    "bbox": [8.55, 41.81, 9.58, 43.03]
+  },
+  {
+    "id": "30-gard",
+    "code": "30",
+    "name": "Gard",
+    "bbox": [3.24, 43.44, 4.87, 44.48]
+  },
+  {
+    "id": "31-haute-garonne",
+    "code": "31",
+    "name": "Haute-Garonne",
+    "bbox": [0.42, 42.66, 2.07, 43.95]
+  },
+  {
+    "id": "32-gers",
+    "code": "32",
+    "name": "Gers",
+    "bbox": [-0.31, 43.29, 1.23, 44.1]
+  },
+  {
+    "id": "33-gironde",
+    "code": "33",
+    "name": "Gironde",
+    "bbox": [-1.29, 44.17, 0.34, 45.59]
+  },
+  {
+    "id": "34-herault",
+    "code": "34",
+    "name": "Hérault",
+    "bbox": [2.52, 43.19, 4.22, 44.0]
+  },
+  {
+    "id": "35-ille-et-vilaine",
+    "code": "35",
+    "name": "Ille-et-Vilaine",
+    "bbox": [-2.31, 47.61, -0.99, 48.72]
+  },
+  {
+    "id": "36-indre",
+    "code": "36",
+    "name": "Indre",
+    "bbox": [0.84, 46.32, 2.23, 47.3]
+  },
+  {
+    "id": "37-indre-et-loire",
+    "code": "37",
+    "name": "Indre-et-Loire",
+    "bbox": [0.03, 46.71, 1.39, 47.73]
+  },
+  {
+    "id": "38-isere",
+    "code": "38",
+    "name": "Isère",
+    "bbox": [4.72, 44.67, 6.38, 45.91]
+  },
+  {
+    "id": "39-jura",
+    "code": "39",
+    "name": "Jura",
+    "bbox": [5.23, 46.24, 6.23, 47.33]
+  },
+  {
+    "id": "40-landes",
+    "code": "40",
+    "name": "Landes",
+    "bbox": [-1.55, 43.47, 0.16, 44.56]
+  },
+  {
+    "id": "41-loir-et-cher",
+    "code": "41",
+    "name": "Loir-et-Cher",
+    "bbox": [0.56, 47.16, 2.27, 48.16]
+  },
+  {
+    "id": "42-loire",
+    "code": "42",
+    "name": "Loire",
+    "bbox": [3.67, 45.21, 4.78, 46.3]
+  },
+  {
+    "id": "43-haute-loire",
+    "code": "43",
+    "name": "Haute-Loire",
+    "bbox": [3.07, 44.72, 4.51, 45.45]
+  },
+  {
+    "id": "44-loire-atlantique",
+    "code": "44",
+    "name": "Loire-Atlantique",
+    "bbox": [-2.58, 46.84, -0.93, 47.86]
+  },
+  {
+    "id": "45-loiret",
+    "code": "45",
+    "name": "Loiret",
+    "bbox": [1.49, 47.46, 3.15, 48.37]
+  },
+  {
+    "id": "46-lot",
+    "code": "46",
+    "name": "Lot",
+    "bbox": [0.96, 44.18, 2.23, 45.07]
+  },
+  {
+    "id": "47-lot-et-garonne",
+    "code": "47",
+    "name": "Lot-et-Garonne",
+    "bbox": [-0.17, 43.95, 1.1, 44.79]
+  },
+  {
+    "id": "48-lozere",
+    "code": "48",
+    "name": "Lozère",
+    "bbox": [2.96, 44.09, 4.02, 45.0]
+  },
+  {
+    "id": "49-maine-et-loire",
+    "code": "49",
+    "name": "Maine-et-Loire",
+    "bbox": [-1.37, 46.95, 0.26, 47.83]
+  },
+  {
+    "id": "50-manche",
+    "code": "50",
+    "name": "Manche",
+    "bbox": [-1.97, 48.43, -0.71, 49.75]
+  },
+  {
+    "id": "51-marne",
+    "code": "51",
+    "name": "Marne",
+    "bbox": [3.37, 48.49, 5.06, 49.43]
+  },
+  {
+    "id": "52-haute-marne",
+    "code": "52",
+    "name": "Haute-Marne",
+    "bbox": [4.61, 47.55, 5.92, 48.71]
+  },
+  {
+    "id": "53-mayenne",
+    "code": "53",
+    "name": "Mayenne",
+    "bbox": [-1.26, 47.71, -0.03, 48.59]
+  },
+  {
+    "id": "54-meurthe-et-moselle",
+    "code": "54",
+    "name": "Meurthe-et-Moselle",
+    "bbox": [5.44, 48.33, 7.15, 49.59]
+  },
+  {
+    "id": "55-meuse",
+    "code": "55",
+    "name": "Meuse",
+    "bbox": [4.86, 48.39, 5.88, 49.64]
+  },
+  {
+    "id": "56-morbihan",
+    "code": "56",
+    "name": "Morbihan",
+    "bbox": [-3.76, 47.26, -2.01, 48.23]
+  },
+  {
+    "id": "57-moselle",
+    "code": "57",
+    "name": "Moselle",
+    "bbox": [5.87, 48.5, 7.67, 49.54]
+  },
+  {
+    "id": "58-nievre",
+    "code": "58",
+    "name": "Nièvre",
+    "bbox": [2.82, 46.63, 4.26, 47.61]
+  },
+  {
+    "id": "59-nord",
+    "code": "59",
+    "name": "Nord",
+    "bbox": [2.04, 49.94, 4.25, 51.11]
+  },
+  {
+    "id": "60-oise",
+    "code": "60",
+    "name": "Oise",
+    "bbox": [1.66, 49.04, 3.19, 49.78]
+  },
+  {
+    "id": "61-orne",
+    "code": "61",
+    "name": "Orne",
+    "bbox": [-0.89, 48.16, 0.99, 49.0]
+  },
+  {
+    "id": "62-pas-de-calais",
+    "code": "62",
+    "name": "Pas-de-Calais",
+    "bbox": [1.53, 50.01, 3.21, 51.03]
+  },
+  {
+    "id": "63-puy-de-dome",
+    "code": "63",
+    "name": "Puy-de-Dôme",
+    "bbox": [2.36, 45.26, 4.01, 46.28]
+  },
+  {
+    "id": "64-pyrenees-atlantiques",
+    "code": "64",
+    "name": "Pyrénées-Atlantiques",
+    "bbox": [-1.81, 42.75, 0.05, 43.62]
+  },
+  {
+    "id": "65-hautes-pyrenees",
+    "code": "65",
+    "name": "Hautes-Pyrénées",
+    "bbox": [-0.35, 42.65, 0.67, 43.63]
+  },
+  {
+    "id": "66-pyrenees-orientales",
+    "code": "66",
+    "name": "Pyrénées-Orientales",
+    "bbox": [1.7, 42.31, 3.2, 42.94]
+  },
+  {
+    "id": "67-bas-rhin",
+    "code": "67",
+    "name": "Bas-Rhin",
+    "bbox": [6.93, 48.1, 8.26, 49.1]
+  },
+  {
+    "id": "68-haut-rhin",
+    "code": "68",
+    "name": "Haut-Rhin",
+    "bbox": [6.82, 47.4, 7.65, 48.34]
+  },
+  {
+    "id": "69-rhone",
+    "code": "69",
+    "name": "Rhône",
+    "bbox": [4.22, 45.43, 5.18, 46.33]
+  },
+  {
+    "id": "70-haute-saone",
+    "code": "70",
+    "name": "Haute-Saône",
+    "bbox": [5.35, 47.23, 6.85, 48.05]
+  },
+  {
+    "id": "71-saone-et-loire",
+    "code": "71",
+    "name": "Saône-et-Loire",
+    "bbox": [3.6, 46.13, 5.49, 47.18]
+  },
+  {
+    "id": "72-sarthe",
+    "code": "72",
+    "name": "Sarthe",
+    "bbox": [-0.47, 47.54, 0.94, 48.51]
+  },
+  {
+    "id": "73-savoie",
+    "code": "73",
+    "name": "Savoie",
+    "bbox": [5.6, 45.03, 7.21, 45.96]
+  },
+  {
+    "id": "74-haute-savoie",
+    "code": "74",
+    "name": "Haute-Savoie",
+    "bbox": [5.78, 45.66, 7.07, 46.43]
+  },
+  {
+    "id": "75-paris",
+    "code": "75",
+    "name": "Paris",
+    "bbox": [2.2, 48.79, 2.49, 48.93]
+  },
+  {
+    "id": "76-seine-maritime",
+    "code": "76",
+    "name": "Seine-Maritime",
+    "bbox": [0.04, 49.23, 1.82, 50.1]
+  },
+  {
+    "id": "77-seine-et-marne",
+    "code": "77",
+    "name": "Seine-et-Marne",
+    "bbox": [2.38, 48.1, 3.58, 49.14]
+  },
+  {
+    "id": "78-yvelines",
+    "code": "78",
+    "name": "Yvelines",
+    "bbox": [1.42, 48.41, 2.25, 49.11]
+  },
+  {
+    "id": "79-deux-sevres",
+    "code": "79",
+    "name": "Deux-Sèvres",
+    "bbox": [-0.92, 45.94, 0.25, 47.13]
+  },
+  {
+    "id": "80-somme",
+    "code": "80",
+    "name": "Somme",
+    "bbox": [1.36, 49.55, 3.2, 50.39]
+  },
+  {
+    "id": "81-tarn",
+    "code": "81",
+    "name": "Tarn",
+    "bbox": [1.51, 43.36, 2.96, 44.23]
+  },
+  {
+    "id": "82-tarn-et-garonne",
+    "code": "82",
+    "name": "Tarn-et-Garonne",
+    "bbox": [0.71, 43.75, 2.02, 44.42]
+  },
+  {
+    "id": "83-var",
+    "code": "83",
+    "name": "Var",
+    "bbox": [5.63, 42.96, 6.96, 43.83]
+  },
+  {
+    "id": "84-vaucluse",
+    "code": "84",
+    "name": "Vaucluse",
+    "bbox": [4.62, 43.63, 5.78, 44.45]
+  },
+  {
+    "id": "85-vendee",
+    "code": "85",
+    "name": "Vendée",
+    "bbox": [-2.42, 46.24, -0.51, 47.11]
+  },
+  {
+    "id": "86-vienne",
+    "code": "86",
+    "name": "Vienne",
+    "bbox": [-0.13, 46.02, 1.24, 47.2]
+  },
+  {
+    "id": "87-haute-vienne",
+    "code": "87",
+    "name": "Haute-Vienne",
+    "bbox": [0.6, 45.42, 1.93, 46.43]
+  },
+  {
+    "id": "88-vosges",
+    "code": "88",
+    "name": "Vosges",
+    "bbox": [5.38, 47.79, 7.22, 48.54]
+  },
+  {
+    "id": "89-yonne",
+    "code": "89",
+    "name": "Yonne",
+    "bbox": [2.82, 47.29, 4.37, 48.42]
+  },
+  {
+    "id": "90-territoire-de-belfort",
+    "code": "90",
+    "name": "Territoire de Belfort",
+    "bbox": [6.73, 47.41, 7.16, 47.85]
+  },
+  {
+    "id": "91-essonne",
+    "code": "91",
+    "name": "Essonne",
+    "bbox": [1.89, 48.26, 2.61, 48.8]
+  },
+  {
+    "id": "92-hauts-de-seine",
+    "code": "92",
+    "name": "Hauts-de-Seine",
+    "bbox": [2.12, 48.71, 2.36, 48.98]
+  },
+  {
+    "id": "93-seine-saint-denis",
+    "code": "93",
+    "name": "Seine-Saint-Denis",
+    "bbox": [2.27, 48.78, 2.62, 49.03]
+  },
+  {
+    "id": "94-val-de-marne",
+    "code": "94",
+    "name": "Val-de-Marne",
+    "bbox": [2.28, 48.66, 2.63, 48.89]
+  },
+  {
+    "id": "95-val-d-oise",
+    "code": "95",
+    "name": "Val-d'Oise",
+    "bbox": [1.58, 48.88, 2.62, 49.26]
+  }
+]

@@ -1,33 +1,38 @@
 /**
- * Downloadable map regions. A catalog (JSON, hosted with the files) lists regions
- * and the glyph files; the user downloads the regions they need before leaving.
+ * Downloadable map regions: one file per French department (the lightest
+ * useful cut), listed in the app. Files are OpenStreetMap extracts (Protomaps
+ * basemap, ODbL) built by tools/maps/build-regions.sh and hosted as assets of
+ * a GitHub release of this repository.
  *
- * catalog.json:
- * {
- *   "version": 1,
- *   "fonts": { "baseUrl": "https://…/fonts", "fontstacks": ["Noto Sans Regular", …],
- *              "ranges": ["0-255", "256-511", "8192-8447"] },
- *   "regions": [{ "id": "alpes-nord", "name": "Alpes du Nord", "bbox": [w, s, e, n],
- *                 "url": "https://…/alpes-nord.pmtiles", "bytes": 312000000,
- *                 "maxzoom": 14, "updated": "2026-11-20" }]
- * }
+ * Department outlines: Admin Express (IGN), Licence ouverte Etalab, via
+ * github.com/gregoiredavid/france-geojson (only their bounding boxes are kept).
  */
+import departements from './departements.json';
+import sizes from './sizes.json';
 import type { MetaRepository } from '../storage/meta';
+
+/** Release that holds the region and font files. Bump with a new extract. */
+export const MAPS_RELEASE =
+  'https://github.com/Shabich/Wavepod/releases/download/maps-v1';
+/** Each extra zoom level roughly doubles a file; 13 keeps paths visible (À valider). */
+export const MAPS_MAXZOOM = 13;
+export const FONTSTACKS = [
+  'Noto Sans Regular',
+  'Noto Sans Medium',
+  'Noto Sans Italic',
+];
+export const FONT_RANGES = ['0-255', '256-511', '8192-8447'];
 
 export interface RegionEntry {
   id: string;
+  /** Department code, e.g. "74". */
+  code: string;
   name: string;
   bbox: [number, number, number, number];
   url: string;
-  bytes: number;
+  /** Measured file size; unknown until the extracts are built. */
+  bytes?: number;
   maxzoom: number;
-  updated?: string;
-}
-
-export interface Catalog {
-  version: 1;
-  fonts: { baseUrl: string; fontstacks: string[]; ranges: string[] };
-  regions: RegionEntry[];
 }
 
 export interface InstalledRegion extends RegionEntry {
@@ -42,7 +47,6 @@ export interface MapFiles {
   mkdir(path: string): Promise<void>;
   remove(path: string): Promise<void>;
   move(from: string, to: string): Promise<void>;
-  fetchJson(url: string): Promise<unknown>;
   /** Downloads to `path`; progress in [0, 1]. Rejects on HTTP or disk error. */
   download(
     url: string,
@@ -51,41 +55,42 @@ export interface MapFiles {
   ): Promise<void>;
 }
 
-export class CatalogError extends Error {}
+/** Release asset name of a glyph file (assets are flat, no spaces). */
+export function fontAssetName(stack: string, range: string) {
+  return `font-${stack.replace(/ /g, '-')}-${range}.pbf`;
+}
+
+export function regionAssetName(id: string) {
+  return `${id}.pmtiles`;
+}
+
+/** The built-in list of regions, sorted by department code. */
+export const REGIONS: RegionEntry[] = (
+  departements as { id: string; code: string; name: string; bbox: number[] }[]
+).map(d => ({
+  id: d.id,
+  code: d.code,
+  name: d.name,
+  bbox: d.bbox as RegionEntry['bbox'],
+  url: `${MAPS_RELEASE}/${regionAssetName(d.id)}`,
+  bytes: (sizes as Record<string, number>)[d.id],
+  maxzoom: MAPS_MAXZOOM,
+}));
+
+/** Accent- and case-insensitive search on name or code. */
+export function searchRegions(query: string, list = REGIONS): RegionEntry[] {
+  const q = fold(query.trim());
+  if (!q) return list;
+  return list.filter(
+    r => fold(r.name).includes(q) || r.code.toLowerCase() === q,
+  );
+}
+
+function fold(s: string) {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
 
 const INSTALLED = 'maps_installed';
-const CATALOG_URL = 'maps_catalog_url';
-
-/**
- * No hosting chosen yet (tasks/11-position-carte.md): the catalog URL is set in
- * Réglages until a default is decided.
- */
-export const DEFAULT_CATALOG_URL = '';
-
-export function parseCatalog(raw: unknown): Catalog {
-  const c = raw as Catalog;
-  const ok =
-    c &&
-    c.version === 1 &&
-    c.fonts &&
-    typeof c.fonts.baseUrl === 'string' &&
-    Array.isArray(c.fonts.fontstacks) &&
-    Array.isArray(c.fonts.ranges) &&
-    Array.isArray(c.regions) &&
-    c.regions.every(
-      r =>
-        /^[a-z0-9-]{1,40}$/.test(r.id) &&
-        typeof r.name === 'string' &&
-        typeof r.url === 'string' &&
-        Array.isArray(r.bbox) &&
-        r.bbox.length === 4 &&
-        r.bbox.every(n => typeof n === 'number') &&
-        typeof r.bytes === 'number' &&
-        typeof r.maxzoom === 'number',
-    );
-  if (!ok) throw new CatalogError('invalid catalog');
-  return c;
-}
 
 export class RegionStore {
   constructor(
@@ -95,20 +100,6 @@ export class RegionStore {
 
   get fontsDir() {
     return `${this.files.rootDir()}/fonts`;
-  }
-
-  async catalogUrl(): Promise<string> {
-    return (await this.meta.get(CATALOG_URL)) ?? DEFAULT_CATALOG_URL;
-  }
-
-  async setCatalogUrl(url: string) {
-    await this.meta.set(CATALOG_URL, url.trim());
-  }
-
-  async fetchCatalog(): Promise<Catalog> {
-    const url = await this.catalogUrl();
-    if (!url) throw new CatalogError('no catalog configured');
-    return parseCatalog(await this.files.fetchJson(url));
   }
 
   async installed(): Promise<InstalledRegion[]> {
@@ -121,13 +112,12 @@ export class RegionStore {
 
   /** Downloads the glyphs (once) and the region file, then records it. */
   async install(
-    catalog: Catalog,
     region: RegionEntry,
     onProgress: (p: number) => void = () => undefined,
   ): Promise<InstalledRegion> {
     const root = this.files.rootDir();
     await this.files.mkdir(root);
-    await this.installFonts(catalog);
+    await this.installFonts();
     const path = `${root}/${region.id}.pmtiles`;
     const tmp = `${path}.part`;
     await this.files.remove(tmp).catch(() => undefined);
@@ -157,32 +147,36 @@ export class RegionStore {
 
   /** Installed region containing the point, the most detailed first. */
   async regionFor(lat: number, lon: number): Promise<InstalledRegion | null> {
-    const hits = (await this.installed()).filter(
-      r =>
-        lon >= r.bbox[0] &&
-        lat >= r.bbox[1] &&
-        lon <= r.bbox[2] &&
-        lat <= r.bbox[3],
+    const hits = (await this.installed()).filter(r =>
+      contains(r.bbox, lat, lon),
     );
     hits.sort((a, b) => area(a.bbox) - area(b.bbox));
     return hits[0] ?? null;
   }
 
-  private async installFonts(catalog: Catalog) {
-    for (const stack of catalog.fonts.fontstacks) {
+  private async installFonts() {
+    for (const stack of FONTSTACKS) {
       const dir = `${this.fontsDir}/${stack}`;
       await this.files.mkdir(dir);
-      for (const range of catalog.fonts.ranges) {
+      for (const range of FONT_RANGES) {
         const path = `${dir}/${range}.pbf`;
         if (await this.files.exists(path)) continue;
         await this.files.download(
-          `${catalog.fonts.baseUrl}/${encodeURIComponent(stack)}/${range}.pbf`,
+          `${MAPS_RELEASE}/${fontAssetName(stack, range)}`,
           path,
           () => undefined,
         );
       }
     }
   }
+}
+
+export function contains(
+  b: [number, number, number, number],
+  lat: number,
+  lon: number,
+) {
+  return lon >= b[0] && lat >= b[1] && lon <= b[2] && lat <= b[3];
 }
 
 function area(b: [number, number, number, number]) {

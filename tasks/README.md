@@ -18,4 +18,4 @@ Marqueurs :
 | 08 | [Configuration du module et test MVP](08-configuration-mvp.md) | Code terminé, tests terrain à faire (branche `task-08-provisioning`) |
 | 09 | [Profil et avatars](09-profil.md) | Code terminé, test terrain à faire |
 | 10 | [Messages de groupe](10-groupes.md) | Code terminé sauf retrait de membre, test terrain à faire (branche `task-10-groups`) |
-| 11 | [Position et cartes hors ligne](11-position-carte.md) | Code en place, affichage à vérifier, hébergement à décider |
+| 11 | [Position et cartes hors ligne](11-position-carte.md) | Code en place, fichiers de cartes à produire et publier |

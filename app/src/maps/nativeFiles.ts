@@ -20,11 +20,6 @@ export const nativeMapFiles: MapFiles = {
     blob()
       .fs.mv(from, to)
       .then(() => undefined),
-  async fetchJson(url) {
-    const res = await blob().fetch('GET', url);
-    if (res.info().status !== 200) throw new Error(`HTTP ${res.info().status}`);
-    return res.json();
-  },
   async download(url, path, onProgress) {
     const res = await blob()
       .config({ path, overwrite: true })
