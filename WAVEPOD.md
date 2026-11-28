@@ -159,7 +159,7 @@ Hypothèse de calcul : réglage LongFast (SF11, 250 kHz, CR 4/5). Un paquet de 6
 | Profil (pseudo et bio) | jusqu'à 120 octets | À l'ajout, puis sur demande | Bio envoyée une seule fois |
 | Avatar | 0 octet | Jamais émis | Généré depuis la clé, ou photo stockée localement |
 | Balise de présence | 9 octets (31 à l'antenne, 0,48 s) | 2 à 4 par heure | Optionnelle, coupée en mode discret |
-| Check-in avec position | environ 45 octets | 6 par heure | Position réduite (environ 10 m) |
+| Position partagée | 27 octets utiles, environ 58 chiffrés (direct) | Manuelle, à la demande, 6 par heure | Implémenté (tâche 11) : envoyée comme un message, précision 1 m, jamais automatique |
 | « Autour de moi » | 0 octet | Passif | Construit à partir des paquets entendus |
 
 **Décision** : l'application applique ces plafonds et affiche un indicateur de « réserve d'antenne » plutôt que de laisser le module refuser silencieusement.

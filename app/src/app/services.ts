@@ -23,6 +23,8 @@ import { ProfileService } from '../profile/service';
 import { GroupService } from '../groups/service';
 import { GroupsRepository } from '../storage/groups';
 import { PresenceService, type PresenceSettings } from '../presence/service';
+import { RegionStore } from '../maps/regions';
+import { nativeMapFiles } from '../maps/nativeFiles';
 
 export interface AppServices {
   identity: WavepodIdentity;
@@ -42,6 +44,8 @@ export interface AppServices {
   profile: ProfileService;
   groups: GroupService;
   groupsRepo: GroupsRepository;
+  /** Offline map regions downloaded on the phone. */
+  maps: RegionStore;
   log: string[];
   onLog(l: () => void): () => void;
 }
@@ -191,6 +195,7 @@ export function createServices(
     profile,
     groups,
     groupsRepo,
+    maps: new RegionStore(nativeMapFiles, new MetaRepository(db)),
     async testNotification() {
       const ok = await notifier.requestPermission();
       if (ok) {

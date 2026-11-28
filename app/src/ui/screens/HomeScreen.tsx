@@ -233,6 +233,18 @@ export function HomeScreen({ s, go }: { s: AppServices; go: Navigate }) {
         </Pressable>
         <Pressable
           accessibilityRole="button"
+          onPress={() => go({ name: 'map' })}
+        >
+          <Text style={[ui.muted, styles.diag]}>Carte</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => go({ name: 'mapRegions' })}
+        >
+          <Text style={[ui.muted, styles.diag]}>Cartes hors ligne</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
           onPress={() => go({ name: 'diagnostics' })}
         >
           <Text style={[ui.muted, styles.diag]}>Diagnostic</Text>

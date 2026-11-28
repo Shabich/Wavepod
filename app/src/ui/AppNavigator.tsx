@@ -19,6 +19,8 @@ import { SettingsScreen } from './screens/SettingsScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { NewGroupScreen } from './screens/NewGroupScreen';
 import { GroupChatScreen } from './screens/GroupChatScreen';
+import { MapScreen } from './screens/MapScreen';
+import { MapRegionsScreen } from './screens/MapRegionsScreen';
 
 export function AppNavigator({
   identity,
@@ -92,7 +94,9 @@ export function AppNavigator({
         />
       );
     case 'chat':
-      return <ChatScreen s={s} contactId={route.contactId} back={back} />;
+      return (
+        <ChatScreen s={s} contactId={route.contactId} back={back} go={go} />
+      );
     case 'diagnostics':
       return <DiagnosticsScreen s={s} back={back} />;
     case 'settings':
@@ -108,6 +112,12 @@ export function AppNavigator({
         />
       );
     case 'group':
-      return <GroupChatScreen s={s} groupId={route.groupId} back={back} />;
+      return (
+        <GroupChatScreen s={s} groupId={route.groupId} back={back} go={go} />
+      );
+    case 'map':
+      return <MapScreen s={s} focus={route.focus} back={back} go={go} />;
+    case 'mapRegions':
+      return <MapRegionsScreen s={s} back={back} />;
   }
 }

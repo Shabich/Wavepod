@@ -4,6 +4,7 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -22,6 +23,11 @@ import {
 } from '../components';
 import { timeLabel } from '../format';
 import { useLink } from '../hooks';
+import { MapPin } from 'lucide-react-native';
+import { currentPosition } from '../../location/gps';
+import { encodePosition } from '../../location/position';
+import { MessageContent } from '../map/PositionBubble';
+import type { Navigate } from '../navigation';
 import { radius, useStyles, useTheme, type Colors } from '../theme';
 
 const bytes = (t: string) => new TextEncoder().encode(t).length;
@@ -34,10 +40,12 @@ export function GroupChatScreen({
   s,
   groupId,
   back,
+  go,
 }: {
   s: AppServices;
   groupId: string;
   back: () => void;
+  go: Navigate;
 }) {
   const { ui, colors, scheme } = useTheme();
   const styles = useStyles(makeStyles);
@@ -46,6 +54,7 @@ export function GroupChatScreen({
   const [members, setMembers] = useState<Contact[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
   const [draft, setDraft] = useState('');
+  const [locating, setLocating] = useState(false);
 
   const load = useCallback(async () => {
     setGroup(await s.groupsRepo.get(groupId));
@@ -91,6 +100,34 @@ export function GroupChatScreen({
   };
 
   if (!group) return <View style={ui.screen} />;
+
+  const sharePosition = () =>
+    Alert.alert(
+      'Partager ta position ?',
+      `Tous les membres de ${group.name} verront où tu es en ce moment.`,
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Partager',
+          onPress: async () => {
+            setLocating(true);
+            try {
+              await s.groups.send(
+                groupId,
+                encodePosition(await currentPosition()),
+              );
+            } catch (e) {
+              Alert.alert(
+                'Position non partagée',
+                String((e as Error).message ?? e),
+              );
+            } finally {
+              setLocating(false);
+            }
+          },
+        },
+      ],
+    );
   const used = bytes(draft);
 
   return (
@@ -140,9 +177,22 @@ export function GroupChatScreen({
                       {author?.name ?? 'Membre'}
                     </Text>
                   )}
-                  <Text style={mine ? styles.outText : ui.body}>
-                    {item.body}
-                  </Text>
+                  <MessageContent
+                    body={item.body}
+                    mine={mine}
+                    textStyle={mine ? styles.outText : ui.body}
+                    onOpenPosition={pos =>
+                      go({
+                        name: 'map',
+                        focus: {
+                          ...pos,
+                          label: mine
+                            ? 'Ma position'
+                            : author?.name ?? 'Membre',
+                        },
+                      })
+                    }
+                  />
                   <Text style={[styles.meta, mine && styles.outText]}>
                     {timeLabel(item.createdAt)}
                     {item.delivery
@@ -156,6 +206,19 @@ export function GroupChatScreen({
         />
 
         <View style={ui.row}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Partager ma position"
+            onPress={sharePosition}
+            disabled={locating}
+            hitSlop={8}
+            style={styles.pin}
+          >
+            <MapPin
+              size={24}
+              color={locating ? colors.textMuted : colors.accent}
+            />
+          </Pressable>
           <TextInput
             style={[ui.input, styles.flex]}
             value={draft}
@@ -184,6 +247,7 @@ export function GroupChatScreen({
 const makeStyles = (c: Colors) =>
   StyleSheet.create({
     flex: { flex: 1 },
+    pin: { padding: 4 },
     members: {
       flexDirection: 'row',
       alignItems: 'center',

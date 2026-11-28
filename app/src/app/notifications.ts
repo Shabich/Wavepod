@@ -3,6 +3,7 @@
  * message the user is not already looking at, and on Android an ongoing
  * notification that keeps a foreground service alive while a module is followed.
  */
+import { displayBody } from '../location/position';
 import type { DeliveryEngine } from '../delivery/engine';
 import type { ContactsRepository } from '../storage/contacts';
 import type { MessagesRepository } from '../storage/delivery';
@@ -59,7 +60,7 @@ export class MessageNotifier {
   ) {
     const key = `group:${groupId}`;
     if (!shouldNotify(this.d.appState(), this.openChat, key)) return;
-    const line = `${senderName} : ${text}`;
+    const line = `${senderName} : ${displayBody(text)}`;
     await this.d.notifier.showMessage(
       key,
       groupName,
@@ -78,10 +79,9 @@ export class MessageNotifier {
       this.d.messages.get(contactId, 'in', messageId),
     ]);
     if (!contact || !message) return;
+    const text = displayBody(message.body);
     const body =
-      message.body.length > MAX_BODY
-        ? `${message.body.slice(0, MAX_BODY - 1)}…`
-        : message.body;
+      text.length > MAX_BODY ? `${text.slice(0, MAX_BODY - 1)}…` : text;
     await this.d.notifier.showMessage(contactId, contact.name, body);
   }
 }

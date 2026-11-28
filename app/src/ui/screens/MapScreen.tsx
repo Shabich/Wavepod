@@ -1,0 +1,215 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, StyleSheet, Text, View } from 'react-native';
+import {
+  Camera,
+  Map,
+  Marker,
+  type CameraRef,
+} from '@maplibre/maplibre-react-native';
+import { MapPin, Navigation } from 'lucide-react-native';
+import type { AppServices } from '../../app/services';
+import type { InstalledRegion } from '../../maps/regions';
+import { buildStyle, OSM_ATTRIBUTION } from '../../maps/style';
+import { currentPosition } from '../../location/gps';
+import {
+  distanceLabel,
+  distanceMeters,
+  formatPosition,
+  type SharedPosition,
+} from '../../location/position';
+import type { MapFocus, Navigate } from '../navigation';
+import { Header, PrimaryButton } from '../components';
+import { useStyles, useTheme, type Colors } from '../theme';
+
+export function MapScreen({
+  s,
+  focus,
+  back,
+  go,
+}: {
+  s: AppServices;
+  focus?: MapFocus;
+  back: () => void;
+  go: Navigate;
+}) {
+  const { ui, colors, scheme } = useTheme();
+  const styles = useStyles(makeStyles);
+  const camera = useRef<CameraRef>(null);
+  // undefined: still looking; null: no downloaded map covers the place.
+  const [region, setRegion] = useState<InstalledRegion | null | undefined>();
+  const [me, setMe] = useState<SharedPosition | null>(null);
+  const [locating, setLocating] = useState(false);
+
+  useEffect(() => {
+    const pick = focus
+      ? s.maps.regionFor(focus.latitude, focus.longitude)
+      : s.maps.installed().then(list => list[0] ?? null);
+    pick.then(setRegion).catch(() => setRegion(null));
+  }, [s, focus]);
+
+  const style = useMemo(
+    () =>
+      region
+        ? buildStyle({
+            pmtilesPath: region.path,
+            fontsDir: s.maps.fontsDir,
+            scheme,
+          })
+        : null,
+    [region, s, scheme],
+  );
+
+  const locate = async () => {
+    setLocating(true);
+    try {
+      const p = await currentPosition();
+      setMe(p);
+      camera.current?.easeTo({
+        center: [p.longitude, p.latitude],
+        zoom: 14,
+        duration: 600,
+      });
+    } catch (err) {
+      Alert.alert(
+        'Position indisponible',
+        String((err as Error).message ?? err),
+      );
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  const title = focus ? focus.label : 'Carte';
+
+  if (region === undefined) return <View style={ui.screen} />;
+
+  if (!region || !style) {
+    return (
+      <View style={ui.screen}>
+        <Header title={title} onBack={back} />
+        {focus && (
+          <View style={ui.card}>
+            <Text style={ui.heading}>Position reçue</Text>
+            <Text style={ui.body}>{formatPosition(focus)}</Text>
+          </View>
+        )}
+        <Text style={ui.body}>
+          {focus
+            ? 'Aucune carte téléchargée ne couvre cet endroit.'
+            : 'Aucune carte téléchargée.'}
+        </Text>
+        <Text style={ui.muted}>
+          Les cartes fonctionnent sans réseau, mais se téléchargent avant de
+          partir, en Wi-Fi de préférence.
+        </Text>
+        <PrimaryButton
+          title="Télécharger une région"
+          onPress={() => go({ name: 'mapRegions' })}
+        />
+      </View>
+    );
+  }
+
+  const [w, south, e, n] = region.bbox;
+  const initial = focus
+    ? {
+        center: [focus.longitude, focus.latitude] as [number, number],
+        zoom: 14,
+      }
+    : { bounds: [w, south, e, n] as [number, number, number, number] };
+
+  return (
+    <View style={styles.flex}>
+      <View style={styles.top}>
+        <Header title={title} onBack={back} />
+      </View>
+      <View style={styles.flex}>
+        <Map
+          style={styles.flex}
+          mapStyle={style}
+          attribution={false}
+          logo={false}
+          compass
+          scaleBar
+        >
+          <Camera
+            ref={camera}
+            initialViewState={initial}
+            maxBounds={[w, south, e, n]}
+            maxZoom={region.maxzoom + 3}
+          />
+          {focus && (
+            <Marker
+              id="focus"
+              lngLat={[focus.longitude, focus.latitude]}
+              anchor="bottom"
+            >
+              <View>
+                <MapPin
+                  size={36}
+                  color={colors.primary}
+                  fill={colors.surface}
+                />
+              </View>
+            </Marker>
+          )}
+          {me && (
+            <Marker id="me" lngLat={[me.longitude, me.latitude]}>
+              <View style={styles.meDot} />
+            </Marker>
+          )}
+        </Map>
+        <Text style={styles.attribution}>{OSM_ATTRIBUTION}</Text>
+      </View>
+      <View style={styles.bottom}>
+        {focus && me && (
+          <Text style={ui.body}>
+            À {distanceLabel(distanceMeters(me, focus))} de toi
+          </Text>
+        )}
+        <View style={ui.row}>
+          <Navigation size={18} color={colors.accent} />
+          <View style={styles.flex}>
+            <PrimaryButton
+              title={locating ? 'Recherche GPS…' : 'Ma position'}
+              kind="secondary"
+              onPress={locate}
+              disabled={locating}
+            />
+          </View>
+        </View>
+        <Text style={ui.muted}>Carte : {region.name}</Text>
+      </View>
+    </View>
+  );
+}
+
+const makeStyles = (c: Colors) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    top: {
+      paddingHorizontal: 16,
+      paddingTop: 16,
+      backgroundColor: c.background,
+    },
+    bottom: { padding: 16, gap: 8, backgroundColor: c.background },
+    attribution: {
+      position: 'absolute',
+      right: 6,
+      bottom: 6,
+      fontSize: 11,
+      color: c.text,
+      backgroundColor: c.surface,
+      paddingHorizontal: 4,
+      borderRadius: 4,
+      opacity: 0.85,
+    },
+    meDot: {
+      width: 18,
+      height: 18,
+      borderRadius: 9,
+      backgroundColor: c.accent,
+      borderWidth: 3,
+      borderColor: c.onPrimary,
+    },
+  });

@@ -49,7 +49,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Wavepod utilise la caméra pour scanner le QR code de tes contacts.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>Wavepod lit ta position seulement quand tu choisis de la partager ou de te situer sur la carte. Elle n’est jamais envoyée automatiquement.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

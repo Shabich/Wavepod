@@ -23,6 +23,11 @@ import {
 import { ProfileService } from '../../profile/service';
 import { lastSeenLabel, timeLabel } from '../format';
 import { useEngineTick, useLink } from '../hooks';
+import { MapPin } from 'lucide-react-native';
+import { currentPosition } from '../../location/gps';
+import { encodePosition } from '../../location/position';
+import { MessageContent } from '../map/PositionBubble';
+import type { Navigate } from '../navigation';
 import { radius, useStyles, useTheme, type Colors } from '../theme';
 
 const STATUS: Record<MessageStatus, string> = {
@@ -41,10 +46,12 @@ export function ChatScreen({
   s,
   contactId,
   back,
+  go,
 }: {
   s: AppServices;
   contactId: string;
   back: () => void;
+  go: Navigate;
 }) {
   const { colors, scheme, ui } = useTheme();
   const styles = useStyles(makeStyles);
@@ -59,6 +66,7 @@ export function ChatScreen({
   const [messages, setMessages] = useState<StoredMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [showSafety, setShowSafety] = useState(false);
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
     s.engine.contacts.get(contactId).then(setContact);
@@ -77,6 +85,32 @@ export function ChatScreen({
       Alert.alert('Message non envoyé', String(e));
     }
   };
+
+  const sharePosition = () =>
+    Alert.alert(
+      'Partager ta position ?',
+      `${contact.name} verra où tu es en ce moment. Elle n’est envoyée qu’à ce contact, chiffrée.`,
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Partager',
+          onPress: async () => {
+            setLocating(true);
+            try {
+              const p = await currentPosition();
+              await s.engine.sendText(contactId, encodePosition(p));
+            } catch (e) {
+              Alert.alert(
+                'Position non partagée',
+                String((e as Error).message ?? e),
+              );
+            } finally {
+              setLocating(false);
+            }
+          },
+        },
+      ],
+    );
 
   const actions = (m: StoredMessage) => {
     if (
@@ -167,9 +201,21 @@ export function ChatScreen({
                 item.direction === 'out' ? styles.out : styles.in,
               ]}
             >
-              <Text style={item.direction === 'out' ? styles.outText : ui.body}>
-                {item.body}
-              </Text>
+              <MessageContent
+                body={item.body}
+                mine={item.direction === 'out'}
+                textStyle={item.direction === 'out' ? styles.outText : ui.body}
+                onOpenPosition={pos =>
+                  go({
+                    name: 'map',
+                    focus: {
+                      ...pos,
+                      label:
+                        item.direction === 'out' ? 'Ma position' : contact.name,
+                    },
+                  })
+                }
+              />
               <Text
                 style={[
                   styles.meta,
@@ -184,6 +230,19 @@ export function ChatScreen({
         />
 
         <View style={ui.row}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Partager ma position"
+            onPress={sharePosition}
+            disabled={locating}
+            hitSlop={8}
+            style={styles.pin}
+          >
+            <MapPin
+              size={24}
+              color={locating ? colors.textMuted : colors.accent}
+            />
+          </Pressable>
           <TextInput
             placeholderTextColor={colors.placeholder}
             keyboardAppearance={scheme}
@@ -213,6 +272,7 @@ const makeStyles = (c: Colors) =>
   StyleSheet.create({
     who: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
     flex: { flex: 1 },
+    pin: { padding: 4 },
     bubble: {
       paddingHorizontal: 14,
       paddingVertical: 9,
