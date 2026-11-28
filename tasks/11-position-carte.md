@@ -11,7 +11,8 @@ Objectif : partager sa position avec un contact ou un groupe et la voir sur une 
 - **Décision (implémentée)** : le style de carte reprend les calques Protomaps (`@protomaps/basemaps`, BSD-3), en français, clair et sombre, sans pictogrammes (aucun sprite). Les polices Noto Sans (3 graisses, plages 0-255, 256-511 et 8192-8447, environ 0,8 Mo) se téléchargent avec la première région.
 - **Décision (implémentée)** : une carte par département métropolitain (96 fichiers, Corse comprise), le découpage le plus léger, avec un zoom maximal de 13 au lieu de 14 (chaque niveau double environ la taille). La liste est intégrée à l'app, avec recherche et bouton « Autour de moi » : aucune adresse à saisir. Les emprises viennent des contours Admin Express (IGN, licence ouverte Etalab).
 - **Décision (implémentée)** : hébergement sur une release GitHub du dépôt public (`maps-v1`). Protomaps déconseille le lien direct vers ses fichiers quotidiens, car leurs adresses changent. Les fichiers se produisent avec `npm run maps:build` (extraction par requêtes partielles depuis le dernier build Protomaps, puis `--upload` pour les publier). Le script met aussi à jour `app/src/maps/sizes.json`, qui donne les tailles affichées dans l'app.
-- À valider : la lisibilité des sentiers au zoom 13, et la taille réelle des fichiers une fois extraits.
+- Mesuré (build Protomaps du 2026-11-28) : 3,03 Go pour les 96 départements, de 8 Mo (Hauts-de-Seine) à 93 Mo (Nord), 37 Mo pour la Haute-Savoie.
+- À valider : la lisibilité des sentiers au zoom 13.
 - Le téléchargement passe par un fichier `.part`, renommé une fois complet : une coupure ne laisse jamais une région à moitié installée. Il n'y a pas de reprise partielle (le téléchargement recommence au début). Sur iOS, les fichiers sont exclus de la sauvegarde iCloud.
 
 ## Sous-tâches
