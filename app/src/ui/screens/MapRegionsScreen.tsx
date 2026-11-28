@@ -86,9 +86,12 @@ export function MapRegionsScreen({
               await s.maps.install(r, p => setBusy({ id: r.id, progress: p }));
               await refresh();
             } catch (err) {
+              const msg = String((err as Error).message ?? err);
               Alert.alert(
                 'Téléchargement interrompu',
-                String((err as Error).message ?? err),
+                msg.includes('404')
+                  ? 'Cette carte n’est pas encore disponible au téléchargement.'
+                  : `Vérifie ta connexion puis réessaie. (${msg})`,
               );
             } finally {
               setBusy(null);
