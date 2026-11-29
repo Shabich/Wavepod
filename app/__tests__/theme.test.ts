@@ -27,6 +27,7 @@ const pairs: [keyof Colors, keyof Colors][] = [
   ['danger', 'surface'],
   ['success', 'surface'],
   ['qrForeground', 'qrBackground'],
+  ['launchForeground', 'launchBackground'],
 ];
 
 describe.each(['light', 'dark'] as const)('%s palette', scheme => {

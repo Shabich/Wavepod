@@ -35,6 +35,9 @@ export interface Colors {
   /** QR codes stay dark-on-light in both modes so cameras can read them. */
   qrBackground: string;
   qrForeground: string;
+  /** Launch and loading screen, same in both modes (matches LaunchScreen.storyboard). */
+  launchBackground: string;
+  launchForeground: string;
 }
 
 export const palettes: Record<Scheme, Colors> = {
@@ -54,6 +57,8 @@ export const palettes: Record<Scheme, Colors> = {
     placeholder: '#8A90A6',
     qrBackground: '#FFFFFF',
     qrForeground: '#1B2340',
+    launchBackground: '#000000',
+    launchForeground: '#FFFFFF',
   },
   dark: {
     background: '#1B2340',
@@ -71,6 +76,8 @@ export const palettes: Record<Scheme, Colors> = {
     placeholder: '#7C84A3',
     qrBackground: '#FFFFFF',
     qrForeground: '#1B2340',
+    launchBackground: '#000000',
+    launchForeground: '#FFFFFF',
   },
 };
 

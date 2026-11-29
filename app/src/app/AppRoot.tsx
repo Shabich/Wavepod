@@ -5,6 +5,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Alert,
   Button,
   StyleSheet,
@@ -75,8 +76,16 @@ export function AppRoot() {
 
   if (state.kind === 'loading') {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color={colors.accent} />
+      <View style={styles.launch}>
+        <Image
+          source={require('../ui/assets/launch-logo.png')}
+          style={styles.launchLogo}
+          accessibilityLabel="Wavepod"
+        />
+        <ActivityIndicator
+          color={colors.launchForeground}
+          style={styles.launchSpinner}
+        />
       </View>
     );
   }
@@ -103,4 +112,14 @@ const makeStyles = (c: Colors) =>
       padding: 24,
     },
     error: { color: c.danger, textAlign: 'center' },
+    // Same picture as LaunchScreen.storyboard (140 pt logo centered on black),
+    // so the hand-off from the native launch screen is invisible.
+    launch: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: c.launchBackground,
+    },
+    launchLogo: { width: 140, height: 140 },
+    launchSpinner: { position: 'absolute', bottom: 96 },
   });
