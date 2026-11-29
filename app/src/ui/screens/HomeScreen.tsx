@@ -1,20 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { Map as MapIcon, Plus, Settings, Users } from 'lucide-react-native';
 import type { AppServices } from '../../app/services';
 import type { Contact } from '../../storage/contacts';
-import { LinkBanner, PrimaryButton, ProfileAvatar } from '../components';
+import { ME } from '../../storage/groups';
 import { ProfileService } from '../../profile/service';
-import type { Group } from '../../storage/groups';
-import { Users } from 'lucide-react-native';
 import type { Avatar } from '../../profile/avatar';
-import { lastSeenLabel } from '../format';
+import { LinkBanner, PrimaryButton, ProfileAvatar } from '../components';
+import { shortDateLabel } from '../format';
 import { useEngineTick, useLink, useModuleState } from '../hooks';
+import { buildInbox, type InboxRow, type Last } from '../inbox';
 import type { Navigate } from '../navigation';
 import { useStyles, useTheme, type Colors } from '../theme';
 
 const MODULE_LABEL = {
-  disconnected: 'Aucun module connecté',
-  connecting: 'Connexion au module…',
+  disconnected: 'Aucun module',
+  connecting: 'Connexion…',
   syncing: 'Synchronisation…',
   ready: 'Module connecté',
 } as const;
@@ -33,214 +41,281 @@ export function HomeScreen({ s, go }: { s: AppServices; go: Navigate }) {
     load();
     return s.profile.onChange(load);
   }, [s]);
-  const [contacts, setContacts] = useState<Contact[]>([]);
-  const [groups, setGroups] = useState<Group[]>([]);
-  const [pending, setPending] = useState<Record<string, number>>({});
+  const [contacts, setContacts] = useState<Map<string, Contact>>(new Map());
+  const [rows, setRows] = useState<InboxRow[] | null>(null);
 
   useEffect(() => {
     (async () => {
       const list = await s.engine.contacts.listVisible();
-      setContacts(list);
-      setGroups(await s.groupsRepo.list());
-      const counts: Record<string, number> = {};
+      const byId = new Map(list.map(c => [c.id, c]));
+      const groups = await s.groupsRepo.list();
+      const lastByContact: Record<string, Last> = {};
+      const pending: Record<string, number> = {};
       for (const c of list) {
         const msgs = await s.engine.messages.listForContact(c.id, 50);
-        counts[c.id] = msgs.filter(
+        const last = msgs[msgs.length - 1];
+        if (last) {
+          lastByContact[c.id] = {
+            body: last.body,
+            createdAt: last.createdAt,
+            from: last.direction === 'out' ? 'me' : null,
+          };
+        }
+        pending[c.id] = msgs.filter(
           m =>
             m.direction === 'out' &&
             ['pending', 'sent', 'moduleAck'].includes(m.status),
         ).length;
       }
-      setPending(counts);
+      const lastByGroup: Record<string, Last> = {};
+      for (const g of groups) {
+        const [last] = await s.groupsRepo.messages(g.id, 1);
+        if (last) {
+          lastByGroup[g.id] = {
+            body: last.body,
+            createdAt: last.createdAt,
+            from:
+              last.sender === ME
+                ? 'me'
+                : byId.get(last.sender)?.name ?? 'Membre',
+          };
+        }
+      }
+      setContacts(byId);
+      setRows(
+        buildInbox({
+          contacts: list,
+          groups,
+          lastByContact,
+          lastByGroup,
+          pending,
+        }),
+      );
     })();
   }, [s, tick, moduleState, groupsTick]);
 
+  const create = () =>
+    Alert.alert('Nouveau', undefined, [
+      { text: 'Ajouter un contact', onPress: () => go({ name: 'addContact' }) },
+      { text: 'Montrer mon QR code', onPress: () => go({ name: 'myQr' }) },
+      { text: 'Créer un groupe', onPress: () => go({ name: 'newGroup' }) },
+      { text: 'Annuler', style: 'cancel' },
+    ]);
+
+  const ready = moduleState === 'ready';
+
   return (
-    <View style={ui.screen}>
-      <View style={styles.header}>
-        {me && (
+    <View style={styles.root}>
+      <View style={styles.top}>
+        <View style={styles.header}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Mon profil"
-            onPress={() => go({ name: 'profile' })}
+            accessibilityLabel="Module radio"
+            onPress={() => go({ name: 'module' })}
+            style={({ pressed }) => [styles.pill, pressed && styles.pressed]}
           >
-            <ProfileAvatar avatar={me} size={40} />
+            <View style={[styles.dot, ready && styles.dotOk]} />
+            <Text style={styles.pillText} numberOfLines={1}>
+              {link.state === 'reconnecting'
+                ? 'Reconnexion…'
+                : ready
+                ? s.moduleName() ?? MODULE_LABEL.ready
+                : MODULE_LABEL[moduleState]}
+            </Text>
           </Pressable>
-        )}
+          {me && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Mon profil"
+              onPress={() => go({ name: 'profile' })}
+              hitSlop={8}
+            >
+              <ProfileAvatar avatar={me} size={40} />
+            </Pressable>
+          )}
+        </View>
+        <Text style={ui.title}>Messages</Text>
+        <LinkBanner state={link.state} since={link.since} />
       </View>
 
-      <LinkBanner state={link.state} since={link.since} />
-
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => go({ name: 'module' })}
-        style={[ui.card, styles.module]}
-      >
-        <View style={[styles.dot, moduleState === 'ready' && styles.dotOk]} />
-        <View style={styles.flex}>
-          <Text style={ui.heading}>
-            {link.state === 'reconnecting'
-              ? 'Reconnexion au module…'
-              : MODULE_LABEL[moduleState]}
-          </Text>
-          <Text style={ui.muted}>
-            {s.moduleName() ?? 'Toucher pour choisir un module'}
-          </Text>
-        </View>
-      </Pressable>
-
-      <View style={[ui.row, styles.actions]}>
-        <View style={styles.flex}>
-          <PrimaryButton title="Mon QR" onPress={() => go({ name: 'myQr' })} />
-        </View>
-        <View style={styles.flex}>
-          <PrimaryButton
-            title="Ajouter"
-            kind="secondary"
-            onPress={() => go({ name: 'addContact' })}
-          />
-        </View>
-      </View>
-
-      <View style={styles.sectionRow}>
-        <Text style={ui.heading}>Groupes</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => go({ name: 'newGroup' })}
-          hitSlop={10}
-        >
-          <Text style={styles.link}>+ Nouveau</Text>
-        </Pressable>
-      </View>
-      {groups.length === 0 ? (
-        <Text style={ui.muted}>Aucun groupe pour l’instant.</Text>
-      ) : (
-        groups.map(g => (
-          <Pressable
-            key={g.id}
-            accessibilityRole="button"
-            onPress={() => go({ name: 'group', groupId: g.id })}
-            style={({ pressed }) => [
-              styles.contact,
-              pressed && styles.contactPressed,
-            ]}
-          >
-            <View style={styles.groupIcon}>
-              <Users color={colors.onPrimary} size={22} />
-            </View>
-            <Text style={[ui.body, styles.flex]}>{g.name}</Text>
-          </Pressable>
-        ))
-      )}
-
-      <Text style={ui.heading}>Contacts</Text>
       <FlatList
-        data={contacts}
-        keyExtractor={c => c.id}
+        style={styles.flex}
+        contentContainerStyle={styles.list}
+        data={rows ?? []}
+        keyExtractor={r => `${r.kind}:${r.id}`}
         ListEmptyComponent={
-          <Text style={ui.muted}>
-            Aucun contact. Montre ton QR à quelqu’un à côté de toi, puis scanne
-            le sien.
-          </Text>
-        }
-        renderItem={({ item }) => (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => go({ name: 'chat', contactId: item.id })}
-            style={({ pressed }) => [
-              styles.contact,
-              pressed && styles.contactPressed,
-            ]}
-          >
-            <ProfileAvatar avatar={ProfileService.avatarOf(item)} />
-            <View style={styles.flex}>
-              <Text style={ui.body}>
-                {item.name}
-                {item.verified ? '  ✓' : ''}
+          rows ? (
+            <View style={[ui.card, styles.empty]}>
+              <Text style={ui.heading}>Aucune conversation</Text>
+              <Text style={ui.muted}>
+                Pour ajouter quelqu’un, mettez-vous côte à côte : l’un montre
+                son QR code, l’autre le scanne.
               </Text>
-              <Text style={ui.muted}>{lastSeenLabel(item.lastSeenAt)}</Text>
-            </View>
-            {pending[item.id] > 0 && (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>
-                  {pending[item.id]} en attente
-                </Text>
+              <View style={[ui.row, styles.emptyActions]}>
+                <View style={styles.flex}>
+                  <PrimaryButton
+                    title="Mon QR"
+                    onPress={() => go({ name: 'myQr' })}
+                  />
+                </View>
+                <View style={styles.flex}>
+                  <PrimaryButton
+                    title="Scanner"
+                    kind="secondary"
+                    onPress={() => go({ name: 'addContact' })}
+                  />
+                </View>
               </View>
-            )}
-          </Pressable>
-        )}
+            </View>
+          ) : undefined
+        }
+        renderItem={({ item }) => {
+          const contact =
+            item.kind === 'contact' ? contacts.get(item.id) : undefined;
+          return (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                go(
+                  item.kind === 'group'
+                    ? { name: 'group', groupId: item.id }
+                    : { name: 'chat', contactId: item.id },
+                )
+              }
+              style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+            >
+              {contact ? (
+                <ProfileAvatar
+                  avatar={ProfileService.avatarOf(contact)}
+                  size={48}
+                />
+              ) : (
+                <View style={styles.groupIcon}>
+                  <Users color={colors.onPrimary} size={24} />
+                </View>
+              )}
+              <View style={styles.flex}>
+                <View style={styles.line}>
+                  <Text style={[ui.heading, styles.flex]} numberOfLines={1}>
+                    {item.name}
+                    {contact?.verified ? ' ✓' : ''}
+                  </Text>
+                  {item.lastAt !== null && (
+                    <Text style={ui.muted}>{shortDateLabel(item.lastAt)}</Text>
+                  )}
+                </View>
+                <View style={styles.line}>
+                  <Text style={[ui.muted, styles.flex]} numberOfLines={1}>
+                    {item.preview ??
+                      (item.kind === 'group'
+                        ? 'Nouveau groupe'
+                        : 'Pas encore de message')}
+                  </Text>
+                  {item.pending > 0 && (
+                    <View style={styles.badge}>
+                      <Text style={styles.badgeText}>
+                        {item.pending} en attente
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+            </Pressable>
+          );
+        }}
       />
 
-      <View style={styles.footer}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => go({ name: 'settings' })}
-        >
-          <Text style={[ui.muted, styles.diag]}>Réglages</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
+      <View style={styles.bar}>
+        <BarItem
+          label="Carte"
           onPress={() => go({ name: 'map' })}
-        >
-          <Text style={[ui.muted, styles.diag]}>Carte</Text>
-        </Pressable>
+          icon={<MapIcon size={24} color={colors.accent} />}
+        />
         <Pressable
           accessibilityRole="button"
-          onPress={() => go({ name: 'mapRegions' })}
+          accessibilityLabel="Nouveau contact ou groupe"
+          onPress={create}
+          style={({ pressed }) => [styles.plus, pressed && styles.plusPressed]}
         >
-          <Text style={[ui.muted, styles.diag]}>Cartes hors ligne</Text>
+          <Plus size={30} color={colors.onPrimary} />
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => go({ name: 'diagnostics' })}
-        >
-          <Text style={[ui.muted, styles.diag]}>Diagnostic</Text>
-        </Pressable>
+        <BarItem
+          label="Réglages"
+          onPress={() => go({ name: 'settings' })}
+          icon={<Settings size={24} color={colors.accent} />}
+        />
       </View>
     </View>
   );
 }
 
+function BarItem({
+  label,
+  icon,
+  onPress,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  onPress: () => void;
+}) {
+  const styles = useStyles(makeStyles);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={styles.barItem}
+      hitSlop={8}
+    >
+      {icon}
+      <Text style={styles.barLabel}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const makeStyles = (c: Colors) =>
   StyleSheet.create({
+    root: { flex: 1, backgroundColor: c.background },
     flex: { flex: 1 },
-    module: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    dot: {
-      width: 12,
-      height: 12,
-      borderRadius: 6,
-      backgroundColor: c.border,
-    },
-    dotOk: { backgroundColor: c.success },
-    actions: { gap: 12 },
-    sectionRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-    },
-    link: { color: c.accent, fontSize: 15, fontWeight: '600' },
-    groupIcon: {
-      width: 44,
-      height: 44,
-      borderRadius: 14,
-      backgroundColor: c.primary,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
+    top: { paddingHorizontal: 16, paddingTop: 12, gap: 10 },
     header: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'flex-end',
+      justifyContent: 'space-between',
+      gap: 12,
     },
-    contact: {
+    pill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      flexShrink: 1,
+      backgroundColor: c.surface,
+      borderRadius: 18,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+    },
+    pillText: { color: c.text, fontSize: 14, fontWeight: '600' },
+    dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.border },
+    dotOk: { backgroundColor: c.success },
+    pressed: { backgroundColor: c.surface, opacity: 0.8 },
+    list: { paddingHorizontal: 8, paddingTop: 8, paddingBottom: 16 },
+    row: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
       paddingVertical: 10,
-      paddingHorizontal: 4,
+      paddingHorizontal: 8,
       borderRadius: 14,
     },
-    contactPressed: { backgroundColor: c.surface },
+    line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    groupIcon: {
+      width: 48,
+      height: 48,
+      borderRadius: 16,
+      backgroundColor: c.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     badge: {
       backgroundColor: c.surface,
       borderRadius: 10,
@@ -248,6 +323,28 @@ const makeStyles = (c: Colors) =>
       paddingVertical: 3,
     },
     badgeText: { color: c.accentStrong, fontSize: 12, fontWeight: '600' },
-    footer: { flexDirection: 'row', justifyContent: 'center', gap: 24 },
-    diag: { textAlign: 'center', color: c.textMuted },
+    empty: { marginHorizontal: 8, marginTop: 8, gap: 10 },
+    emptyActions: { gap: 12, marginTop: 4 },
+    bar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-around',
+      paddingTop: 8,
+      paddingBottom: 4,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: c.border,
+      backgroundColor: c.background,
+    },
+    barItem: { alignItems: 'center', gap: 2, minWidth: 72 },
+    barLabel: { color: c.accent, fontSize: 12, fontWeight: '600' },
+    plus: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: c.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: -20,
+    },
+    plusPressed: { backgroundColor: c.primaryPressed },
   });

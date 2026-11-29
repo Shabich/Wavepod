@@ -48,3 +48,19 @@ export function ellipsize(text: string, maxChars: number): string {
   }
   return `${kept.join('')}…`;
 }
+
+/** Conversation list date: "14:05" today, "hier", weekday this week, else "12/03". */
+export function shortDateLabel(t: number, now = Date.now()): string {
+  const d = new Date(t);
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const day = 86_400_000;
+  if (t >= today.getTime()) return timeLabel(t);
+  if (t >= today.getTime() - day) return 'hier';
+  if (t >= today.getTime() - 6 * day) {
+    return ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getDay()];
+  }
+  return `${String(d.getDate()).padStart(2, '0')}/${String(
+    d.getMonth() + 1,
+  ).padStart(2, '0')}`;
+}

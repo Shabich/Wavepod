@@ -100,7 +100,7 @@ export function AppNavigator({
     case 'diagnostics':
       return <DiagnosticsScreen s={s} back={back} />;
     case 'settings':
-      return <SettingsScreen s={s} back={back} />;
+      return <SettingsScreen s={s} back={back} go={go} />;
     case 'profile':
       return <ProfileScreen s={s} back={back} />;
     case 'newGroup':

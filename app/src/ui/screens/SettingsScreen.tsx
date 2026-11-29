@@ -12,14 +12,17 @@ import { BEACON_INTERVALS_MIN } from '../../presence/service';
 import { EU868_DUTY_CYCLE } from '../../radio/airtime';
 import { Header } from '../components';
 import { durationLabel } from '../format';
+import type { Navigate } from '../navigation';
 import { useStyles, useTheme, type Colors } from '../theme';
 
 export function SettingsScreen({
   s,
   back,
+  go,
 }: {
   s: AppServices;
   back: () => void;
+  go: Navigate;
 }) {
   const { ui, colors } = useTheme();
   const styles = useStyles(makeStyles);
@@ -39,6 +42,24 @@ export function SettingsScreen({
   return (
     <ScrollView contentContainerStyle={ui.screen}>
       <Header title="Réglages" onBack={back} />
+
+      <View style={ui.card}>
+        <LinkRow
+          label="Cartes hors ligne"
+          hint="Télécharger ou supprimer des départements"
+          onPress={() => go({ name: 'mapRegions' })}
+        />
+        <LinkRow
+          label="Mon profil"
+          hint="Pseudo, bio, icône"
+          onPress={() => go({ name: 'profile' })}
+        />
+        <LinkRow
+          label="Diagnostic"
+          hint="Journal technique, pour comprendre un problème"
+          onPress={() => go({ name: 'diagnostics' })}
+        />
+      </View>
 
       <View style={ui.card}>
         <Text style={ui.heading}>Présence</Text>
@@ -144,8 +165,41 @@ export function SettingsScreen({
   );
 }
 
+function LinkRow({
+  label,
+  hint,
+  onPress,
+}: {
+  label: string;
+  hint: string;
+  onPress: () => void;
+}) {
+  const { ui } = useTheme();
+  const styles = useStyles(makeStyles);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.link, pressed && styles.linkPressed]}
+    >
+      <View style={styles.flex}>
+        <Text style={ui.body}>{label}</Text>
+        <Text style={ui.muted}>{hint}</Text>
+      </View>
+      <Text style={ui.muted}>›</Text>
+    </Pressable>
+  );
+}
+
 const makeStyles = (c: Colors) =>
   StyleSheet.create({
+    link: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      paddingVertical: 8,
+    },
+    linkPressed: { opacity: 0.6 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     flex: { flex: 1, gap: 2 },
     disabled: { opacity: 0.45 },

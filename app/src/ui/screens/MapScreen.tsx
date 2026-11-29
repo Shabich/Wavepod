@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   Camera,
   LogManager,
@@ -259,7 +259,15 @@ export function MapScreen({
             />
           </View>
         </View>
-        <Text style={ui.muted}>Carte : {region.name}</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => go({ name: 'mapRegions' })}
+          hitSlop={8}
+        >
+          <Text style={ui.muted}>
+            Carte : {region.name} · Gérer les cartes ›
+          </Text>
+        </Pressable>
       </View>
     </View>
   );
