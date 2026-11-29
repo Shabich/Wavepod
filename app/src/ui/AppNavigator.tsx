@@ -4,6 +4,7 @@ import { createServices } from '../app/services';
 import type { WavepodIdentity } from '../crypto/identity';
 import type { SqlDatabase } from '../storage/types';
 import { CARD_URL_PREFIX } from '../contacts/card';
+import { DEMO_MAP_URL, DEMO_POINT, DEMO_URL, seedDemo } from '../dev/demo';
 import {
   initialNotificationContact,
   onNotificationPressed,
@@ -44,6 +45,14 @@ export function AppNavigator({
   // wavepod://add#... links opened from another app (shared contact links).
   useEffect(() => {
     const open = (url?: string | null) => {
+      if (__DEV__ && url === DEMO_MAP_URL) {
+        go({ name: 'map', focus: { ...DEMO_POINT, label: 'Camille' } });
+        return;
+      }
+      if (__DEV__ && url === DEMO_URL) {
+        seedDemo(s).then(id => id && go({ name: 'chat', contactId: id }));
+        return;
+      }
       if (url?.toLowerCase().startsWith(CARD_URL_PREFIX)) {
         go({ name: 'addContact', link: url });
       }
@@ -51,7 +60,7 @@ export function AppNavigator({
     Linking.getInitialURL().then(open);
     const sub = Linking.addEventListener('url', e => open(e.url));
     return () => sub.remove();
-  }, [go]);
+  }, [go, s]);
 
   // Tap on a message notification: open that conversation.
   useEffect(() => {
