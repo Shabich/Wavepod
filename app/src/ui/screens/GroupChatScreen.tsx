@@ -103,12 +103,20 @@ export function GroupChatScreen({
 
   const sharePosition = () =>
     Alert.alert(
-      'Partager ta position ?',
-      `Tous les membres de ${group.name} verront où tu es en ce moment.`,
+      'Partager une position',
+      `Tous les membres de ${group.name} la verront.`,
       [
+        {
+          text: 'Choisir sur la carte',
+          onPress: () =>
+            go({
+              name: 'map',
+              pickFor: { kind: 'group', id: groupId, name: group.name },
+            }),
+        },
         { text: 'Annuler', style: 'cancel' },
         {
-          text: 'Partager',
+          text: 'Ma position actuelle',
           onPress: async () => {
             setLocating(true);
             try {

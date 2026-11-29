@@ -15,10 +15,11 @@ import { currentPosition } from '../../location/gps';
 import {
   distanceLabel,
   distanceMeters,
+  encodePosition,
   formatPosition,
   type SharedPosition,
 } from '../../location/position';
-import type { MapFocus, Navigate } from '../navigation';
+import type { MapFocus, Navigate, PickTarget } from '../navigation';
 import { Header, PrimaryButton } from '../components';
 import { useStyles, useTheme, type Colors } from '../theme';
 
@@ -29,11 +30,14 @@ LogManager.onLog(e => /glyph range/i.test(e.message));
 export function MapScreen({
   s,
   focus,
+  pickFor,
   back,
   go,
 }: {
   s: AppServices;
   focus?: MapFocus;
+  /** Pick mode: the user places a point and sends it to this conversation. */
+  pickFor?: PickTarget;
   back: () => void;
   go: Navigate;
 }) {
@@ -45,6 +49,22 @@ export function MapScreen({
   const [me, setMe] = useState<SharedPosition | null>(null);
   const [locating, setLocating] = useState(false);
   const [centerOnMe, setCenterOnMe] = useState(false);
+  const [picked, setPicked] = useState<SharedPosition | null>(null);
+  const [sending, setSending] = useState(false);
+
+  const sendPicked = async () => {
+    if (!pickFor || !picked) return;
+    setSending(true);
+    try {
+      const body = encodePosition(picked);
+      if (pickFor.kind === 'contact') await s.engine.sendText(pickFor.id, body);
+      else await s.groups.send(pickFor.id, body);
+      back();
+    } catch (err) {
+      Alert.alert('Point non envoyé', String((err as Error).message ?? err));
+      setSending(false);
+    }
+  };
 
   useEffect(() => {
     const pick = focus
@@ -101,7 +121,7 @@ export function MapScreen({
     }
   };
 
-  const title = focus ? focus.label : 'Carte';
+  const title = pickFor ? 'Choisir un point' : focus ? focus.label : 'Carte';
 
   if (region === undefined) return <View style={ui.screen} />;
 
@@ -157,6 +177,16 @@ export function MapScreen({
           logo={false}
           compass
           scaleBar
+          onPress={
+            pickFor
+              ? ev => {
+                  const [lon, lat] = (
+                    ev.nativeEvent as { lngLat: [number, number] }
+                  ).lngLat;
+                  setPicked({ latitude: lat, longitude: lon });
+                }
+              : undefined
+          }
         >
           <Camera
             ref={camera}
@@ -179,6 +209,17 @@ export function MapScreen({
               </View>
             </Marker>
           )}
+          {picked && (
+            <Marker
+              id="picked"
+              lngLat={[picked.longitude, picked.latitude]}
+              anchor="bottom"
+            >
+              <View>
+                <MapPin size={36} color={colors.accent} fill={colors.surface} />
+              </View>
+            </Marker>
+          )}
           {me && (
             <Marker id="me" lngLat={[me.longitude, me.latitude]}>
               <View style={styles.meDot} />
@@ -188,6 +229,20 @@ export function MapScreen({
         <Text style={styles.attribution}>{OSM_ATTRIBUTION}</Text>
       </View>
       <View style={styles.bottom}>
+        {pickFor && (
+          <>
+            <Text style={ui.body}>
+              {picked
+                ? formatPosition(picked)
+                : 'Touche la carte pour placer le point.'}
+            </Text>
+            <PrimaryButton
+              title={sending ? 'Envoi…' : `Envoyer à ${pickFor.name}`}
+              disabled={!picked || sending}
+              onPress={sendPicked}
+            />
+          </>
+        )}
         {focus && me && (
           <Text style={ui.body}>
             À {distanceLabel(distanceMeters(me, focus))} de toi

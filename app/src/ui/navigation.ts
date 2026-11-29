@@ -10,8 +10,15 @@ export type Route =
   | { name: 'profile' }
   | { name: 'newGroup' }
   | { name: 'group'; groupId: string }
-  | { name: 'map'; focus?: MapFocus }
+  | { name: 'map'; focus?: MapFocus; pickFor?: PickTarget }
   | { name: 'mapRegions' };
+
+/** Conversation that receives a point chosen on the map. */
+export interface PickTarget {
+  kind: 'contact' | 'group';
+  id: string;
+  name: string;
+}
 
 /** A shared position to center the map on. */
 export interface MapFocus {

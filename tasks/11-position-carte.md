@@ -20,6 +20,7 @@ Objectif : partager sa position avec un contact ou un groupe et la voir sur une 
 - [x] **[décision]** Hébergement : release GitHub `maps-v1`, un fichier par département.
 - [ ] **[données]** Lancer `npm run maps:build -- --upload` (nécessite `brew install pmtiles`), puis committer `app/src/maps/sizes.json`.
 - [x] **[code]** Message « position » (URI geo dans un message texte), partage ponctuel depuis une conversation ou un groupe, carte de position dans la conversation.
+- [x] **[code]** Partage d'un point choisi sur la carte (toucher pour placer, puis « Envoyer »), en plus de la position GPS.
 - [x] **[code]** Écran carte : position reçue, la sienne et la distance, hors ligne, attribution OSM. À faire : afficher plusieurs positions récentes à la fois.
 - [x] **[code]** Catalogue de régions, téléchargement avec progression, suppression. Reste à faire : reprise partielle et contrôle de l'espace disque libre.
 - [x] **[code]** Style de carte hors ligne (polices locales, clair et sombre). Les couleurs de la charte ne sont pas encore appliquées.

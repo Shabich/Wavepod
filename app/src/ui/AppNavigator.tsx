@@ -116,7 +116,15 @@ export function AppNavigator({
         <GroupChatScreen s={s} groupId={route.groupId} back={back} go={go} />
       );
     case 'map':
-      return <MapScreen s={s} focus={route.focus} back={back} go={go} />;
+      return (
+        <MapScreen
+          s={s}
+          focus={route.focus}
+          pickFor={route.pickFor}
+          back={back}
+          go={go}
+        />
+      );
     case 'mapRegions':
       return <MapRegionsScreen s={s} back={back} />;
   }

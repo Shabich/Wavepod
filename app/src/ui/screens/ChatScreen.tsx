@@ -88,12 +88,20 @@ export function ChatScreen({
 
   const sharePosition = () =>
     Alert.alert(
-      'Partager ta position ?',
-      `${contact.name} verra où tu es en ce moment. Elle n’est envoyée qu’à ce contact, chiffrée.`,
+      'Partager une position',
+      `Envoyée à ${contact.name} seulement, chiffrée.`,
       [
+        {
+          text: 'Choisir sur la carte',
+          onPress: () =>
+            go({
+              name: 'map',
+              pickFor: { kind: 'contact', id: contactId, name: contact.name },
+            }),
+        },
         { text: 'Annuler', style: 'cancel' },
         {
-          text: 'Partager',
+          text: 'Ma position actuelle',
           onPress: async () => {
             setLocating(true);
             try {
