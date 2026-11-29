@@ -44,6 +44,7 @@ export function MapScreen({
   const [region, setRegion] = useState<InstalledRegion | null | undefined>();
   const [me, setMe] = useState<SharedPosition | null>(null);
   const [locating, setLocating] = useState(false);
+  const [centerOnMe, setCenterOnMe] = useState(false);
 
   useEffect(() => {
     const pick = focus
@@ -71,6 +72,20 @@ export function MapScreen({
     try {
       const p = await currentPosition();
       setMe(p);
+      const here = await s.maps.regionFor(p.latitude, p.longitude);
+      if (!here) {
+        Alert.alert(
+          'Pas de carte ici',
+          'Aucune carte téléchargée ne couvre ta position. Télécharge ce département dans « Cartes hors ligne ».',
+        );
+        return;
+      }
+      if (here.id !== region?.id) {
+        // The map remounts on the new region, centered on the position.
+        setCenterOnMe(true);
+        setRegion(here);
+        return;
+      }
       camera.current?.easeTo({
         center: [p.longitude, p.latitude],
         zoom: 14,
@@ -118,12 +133,15 @@ export function MapScreen({
   }
 
   const [w, south, e, n] = region.bbox;
-  const initial = focus
-    ? {
-        center: [focus.longitude, focus.latitude] as [number, number],
-        zoom: 14,
-      }
-    : { bounds: [w, south, e, n] as [number, number, number, number] };
+  const initial =
+    centerOnMe && me
+      ? { center: [me.longitude, me.latitude] as [number, number], zoom: 14 }
+      : focus
+      ? {
+          center: [focus.longitude, focus.latitude] as [number, number],
+          zoom: 14,
+        }
+      : { bounds: [w, south, e, n] as [number, number, number, number] };
 
   return (
     <View style={styles.flex}>
@@ -132,6 +150,7 @@ export function MapScreen({
       </View>
       <View style={styles.flex}>
         <Map
+          key={region.id}
           style={styles.flex}
           mapStyle={style}
           attribution={false}
