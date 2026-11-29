@@ -3,8 +3,8 @@
  */
 
 import React from 'react';
-import { StatusBar, StyleSheet } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar, StyleSheet, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppRoot } from './src/app/AppRoot';
 import { ThemeProvider, useTheme } from './src/ui/theme';
 
@@ -25,11 +25,9 @@ function ThemedRoot() {
       <StatusBar
         barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'}
       />
-      <SafeAreaView
-        style={[styles.container, { backgroundColor: colors.background }]}
-      >
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
         <AppRoot />
-      </SafeAreaView>
+      </View>
     </>
   );
 }

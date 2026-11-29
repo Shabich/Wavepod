@@ -19,6 +19,7 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     dependencyProvider = RCTAppDependencyProvider()
     reactNativeFactory = RCTReactNativeFactory(delegate: self)
     window = UIWindow(windowScene: windowScene)
+    window?.backgroundColor = .black
     
     #if DEBUG
     let devMenuConfiguration = RCTDevMenuConfiguration(
@@ -44,6 +45,13 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
 
   func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
     RCTLinkingManager.scene(scene, continue: userActivity)
+  }
+
+  // Black until the first React frame, continuing the plain black launch screen
+  // (otherwise iOS shows a white root view while the bundle loads).
+  override func customize(_ rootView: RCTRootView) {
+    super.customize(rootView)
+    rootView.backgroundColor = .black
   }
 
   override func bundleURL() -> URL? {

@@ -3,15 +3,8 @@
  * On a BootstrapError the user can reset (old data is unreadable without the keys).
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Image,
-  Alert,
-  Button,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, Button, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   BootstrapError,
   bootstrap,
@@ -20,7 +13,7 @@ import {
 } from '../storage/bootstrap';
 import { KeychainSecretStore, OpSqliteFactory } from '../storage/native';
 import { AppNavigator } from '../ui/AppNavigator';
-import { useStyles, useTheme, type Colors } from '../ui/theme';
+import { useStyles, type Colors } from '../ui/theme';
 
 type State =
   | { kind: 'loading' }
@@ -31,7 +24,6 @@ const secrets = new KeychainSecretStore();
 const files = new OpSqliteFactory();
 
 export function AppRoot() {
-  const { colors } = useTheme();
   const styles = useStyles(makeStyles);
   const [state, setState] = useState<State>({ kind: 'loading' });
 
@@ -75,31 +67,51 @@ export function AppRoot() {
     );
 
   if (state.kind === 'loading') {
-    return (
-      <View style={styles.launch}>
-        <Image
-          source={require('../ui/assets/launch-logo.png')}
-          style={styles.launchLogo}
-          accessibilityLabel="Wavepod"
-        />
-        <ActivityIndicator
-          color={colors.launchForeground}
-          style={styles.launchSpinner}
-        />
-      </View>
-    );
+    return <LoadingScreen />;
   }
   if (state.kind === 'error') {
     return (
-      <View style={styles.center}>
-        <Text style={styles.error}>{state.error}</Text>
-        {state.recoverable && (
-          <Button title="Repartir de zéro" onPress={confirmReset} />
-        )}
-      </View>
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.center}>
+          <Text style={styles.error}>{state.error}</Text>
+          {state.recoverable && (
+            <Button title="Repartir de zéro" onPress={confirmReset} />
+          )}
+        </View>
+      </SafeAreaView>
     );
   }
-  return <AppNavigator identity={state.app.identity} db={state.app.db} />;
+  return (
+    <SafeAreaView style={styles.safe}>
+      <AppNavigator identity={state.app.identity} db={state.app.db} />
+    </SafeAreaView>
+  );
+}
+
+/**
+ * Full-screen black, continuing the native launch screen (also plain black):
+ * "Chargement" with three dots lighting up in turn.
+ */
+function LoadingScreen() {
+  const styles = useStyles(makeStyles);
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setStep(x => (x + 1) % 4), 400);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <View style={styles.launch} accessibilityLabel="Chargement">
+      <StatusBar barStyle="light-content" />
+      <Text style={styles.launchText}>
+        Chargement
+        {[1, 2, 3].map(i => (
+          <Text key={i} style={i <= step ? undefined : styles.launchDotOff}>
+            .
+          </Text>
+        ))}
+      </Text>
+    </View>
+  );
 }
 
 const makeStyles = (c: Colors) =>
@@ -112,14 +124,19 @@ const makeStyles = (c: Colors) =>
       padding: 24,
     },
     error: { color: c.danger, textAlign: 'center' },
-    // Same picture as LaunchScreen.storyboard (140 pt logo centered on black),
-    // so the hand-off from the native launch screen is invisible.
+    safe: { flex: 1, backgroundColor: c.background },
     launch: {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: c.launchBackground,
     },
-    launchLogo: { width: 140, height: 140 },
-    launchSpinner: { position: 'absolute', bottom: 96 },
+    // Hidden dots keep their width: the word does not move while animating.
+    launchText: {
+      color: c.launchForeground,
+      fontSize: 17,
+      fontWeight: '500',
+      letterSpacing: 0.5,
+    },
+    launchDotOff: { opacity: 0 },
   });

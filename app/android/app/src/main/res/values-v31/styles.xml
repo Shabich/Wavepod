@@ -1,8 +1,10 @@
 <resources>
-    <!-- Android 12+ system splash: black background, adaptive icon foreground. -->
+    <!-- Android 12+ system splash: plain black. -->
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
         <item name="android:windowBackground">@drawable/launch_screen</item>
         <item name="android:windowSplashScreenBackground">@color/launch_background</item>
+        <!-- No icon: a plain black screen, then the app's own "Chargement…". -->
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
     </style>
 </resources>
