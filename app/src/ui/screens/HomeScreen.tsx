@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { AppServices } from '../../app/services';
 import type { Contact } from '../../storage/contacts';
-import { LinkBanner, Logo, PrimaryButton, ProfileAvatar } from '../components';
+import { LinkBanner, PrimaryButton, ProfileAvatar } from '../components';
 import { ProfileService } from '../../profile/service';
 import type { Group } from '../../storage/groups';
 import { Users } from 'lucide-react-native';
@@ -58,10 +58,6 @@ export function HomeScreen({ s, go }: { s: AppServices; go: Navigate }) {
   return (
     <View style={ui.screen}>
       <View style={styles.header}>
-        <View style={styles.brand}>
-          <Logo size={44} />
-          <Text style={styles.wordmark}>Wavepod</Text>
-        </View>
         {me && (
           <Pressable
             accessibilityRole="button"
@@ -234,14 +230,7 @@ const makeStyles = (c: Colors) =>
     header: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
-    },
-    brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    wordmark: {
-      fontSize: 28,
-      fontWeight: '800',
-      color: c.text,
-      letterSpacing: -0.5,
+      justifyContent: 'flex-end',
     },
     contact: {
       flexDirection: 'row',
