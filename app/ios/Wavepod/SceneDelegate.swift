@@ -28,6 +28,8 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
       keyboardShortcutsEnabled: true
     )
     reactNativeFactory?.devMenuConfiguration = devMenuConfiguration
+    // No grey "Downloading…" banner from Metro at startup (dev builds only).
+    RCTDevLoadingViewSetEnabled(false)
     #endif
     
     reactNativeFactory?.startReactNative(
