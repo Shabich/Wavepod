@@ -4,6 +4,7 @@
  * notification that keeps a foreground service alive while a module is followed.
  */
 import { displayBody } from '../location/position';
+import { ellipsize } from '../ui/format';
 import type { DeliveryEngine } from '../delivery/engine';
 import type { ContactsRepository } from '../storage/contacts';
 import type { MessagesRepository } from '../storage/delivery';
@@ -64,7 +65,7 @@ export class MessageNotifier {
     await this.d.notifier.showMessage(
       key,
       groupName,
-      line.length > MAX_BODY ? `${line.slice(0, MAX_BODY - 1)}…` : line,
+      ellipsize(line, MAX_BODY),
     );
   }
 
@@ -80,8 +81,7 @@ export class MessageNotifier {
     ]);
     if (!contact || !message) return;
     const text = displayBody(message.body);
-    const body =
-      text.length > MAX_BODY ? `${text.slice(0, MAX_BODY - 1)}…` : text;
+    const body = ellipsize(text, MAX_BODY);
     await this.d.notifier.showMessage(contactId, contact.name, body);
   }
 }

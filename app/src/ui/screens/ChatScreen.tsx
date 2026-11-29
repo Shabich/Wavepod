@@ -21,7 +21,7 @@ import {
   ProfileAvatar,
 } from '../components';
 import { ProfileService } from '../../profile/service';
-import { lastSeenLabel, timeLabel } from '../format';
+import { lastSeenLabel, timeLabel, remainingLabel } from '../format';
 import { useEngineTick, useLink } from '../hooks';
 import { MapPin } from 'lucide-react-native';
 import { currentPosition } from '../../location/gps';
@@ -268,7 +268,7 @@ export function ChatScreen({
         </View>
         {used > MAX_PLAINTEXT_LENGTH - 30 && (
           <Text style={ui.muted}>
-            {MAX_PLAINTEXT_LENGTH - used} caractères restants
+            {remainingLabel(MAX_PLAINTEXT_LENGTH - used)}
           </Text>
         )}
       </View>

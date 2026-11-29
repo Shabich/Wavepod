@@ -28,3 +28,23 @@ export function durationLabel(ms: number): string {
   if (h < 24) return `${h} h`;
   return `${Math.round(h / 24)} j`;
 }
+
+/**
+ * Space left in a message. Limits are in UTF-8 bytes (radio payload): a letter
+ * counts 1 (2 when accented), an emoji 4 or more.
+ */
+export function remainingLabel(bytesLeft: number): string {
+  return `${bytesLeft} restants · un émoji compte pour 4`;
+}
+
+/** Shortens text without splitting an emoji (cuts on code points). */
+export function ellipsize(text: string, maxChars: number): string {
+  const chars = Array.from(text);
+  if (chars.length <= maxChars) return text;
+  // Drop a dangling joiner or variation selector left by the cut.
+  const kept = chars.slice(0, maxChars - 1);
+  while (kept.length && /[‍️]/.test(kept[kept.length - 1])) {
+    kept.pop();
+  }
+  return `${kept.join('')}…`;
+}

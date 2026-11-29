@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,7 +16,9 @@ import {
   MAX_PROFILE_NAME,
   type Profile,
 } from '../../profile/avatar';
-import { Header, ProfileAvatar } from '../components';
+import { Pencil } from 'lucide-react-native';
+import { Header, PrimaryButton, ProfileAvatar } from '../components';
+import { remainingLabel } from '../format';
 import { useStyles, useTheme, type Colors } from '../theme';
 
 const bytes = (t: string) => new TextEncoder().encode(t).length;
@@ -33,6 +36,7 @@ export function ProfileScreen({
   const [name, setName] = useState('');
   const [bio, setBio] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
 
   useEffect(() => {
     s.profile.get().then(p => {
@@ -66,7 +70,16 @@ export function ProfileScreen({
       <Header title="Mon profil" onBack={back} />
 
       <View style={styles.preview}>
-        <ProfileAvatar avatar={profile.avatar} size={96} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Changer mon icône"
+          onPress={() => setPicking(true)}
+        >
+          <ProfileAvatar avatar={profile.avatar} size={96} />
+          <View style={styles.edit}>
+            <Pencil size={16} color={colors.onPrimary} />
+          </View>
+        </Pressable>
         <Text style={ui.title}>{name.trim() || 'Ton pseudo'}</Text>
         {!!bio.trim() && (
           <Text style={[ui.muted, styles.center]}>{bio.trim()}</Text>
@@ -97,44 +110,63 @@ export function ProfileScreen({
         keyboardAppearance={scheme}
         multiline
       />
-      <Text style={ui.muted}>{MAX_BIO - bytes(bio)} caractères restants</Text>
+      <Text style={ui.muted}>{remainingLabel(MAX_BIO - bytes(bio))}</Text>
 
-      <Text style={ui.heading}>Icône</Text>
-      <View style={styles.grid}>
-        {AVATAR_ICONS.map((key, i) => (
-          <Pressable
-            key={key}
-            accessibilityRole="button"
-            accessibilityLabel={`Icône ${key}`}
-            accessibilityState={{ selected: i === profile.avatar.icon }}
-            onPress={() => save({ avatar: { ...profile.avatar, icon: i } })}
-            style={[styles.cell, i === profile.avatar.icon && styles.selected]}
-          >
-            <ProfileAvatar
-              avatar={{ icon: i, color: profile.avatar.color }}
-              size={44}
-            />
-          </Pressable>
-        ))}
-      </View>
+      <Modal
+        visible={picking}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setPicking(false)}
+      >
+        <ScrollView contentContainerStyle={[ui.screen, styles.sheet]}>
+          <View style={styles.preview}>
+            <ProfileAvatar avatar={profile.avatar} size={96} />
+          </View>
+          <Text style={ui.heading}>Icône</Text>
+          <View style={styles.grid}>
+            {AVATAR_ICONS.map((key, i) => (
+              <Pressable
+                key={key}
+                accessibilityRole="button"
+                accessibilityLabel={`Icône ${key}`}
+                accessibilityState={{ selected: i === profile.avatar.icon }}
+                onPress={() => save({ avatar: { ...profile.avatar, icon: i } })}
+                style={[
+                  styles.cell,
+                  i === profile.avatar.icon && styles.selected,
+                ]}
+              >
+                <ProfileAvatar
+                  avatar={{ icon: i, color: profile.avatar.color }}
+                  size={44}
+                />
+              </Pressable>
+            ))}
+          </View>
 
-      <Text style={ui.heading}>Couleur</Text>
-      <View style={styles.colors}>
-        {AVATAR_COLORS.map((c, i) => (
-          <Pressable
-            key={c}
-            accessibilityRole="button"
-            accessibilityLabel={`Couleur ${i + 1}`}
-            accessibilityState={{ selected: i === profile.avatar.color }}
-            onPress={() => save({ avatar: { ...profile.avatar, color: i } })}
-            style={[
-              styles.swatch,
-              { backgroundColor: c },
-              i === profile.avatar.color && styles.swatchOn,
-            ]}
-          />
-        ))}
-      </View>
+          <Text style={ui.heading}>Couleur</Text>
+          <View style={styles.colors}>
+            {AVATAR_COLORS.map((c, i) => (
+              <Pressable
+                key={c}
+                accessibilityRole="button"
+                accessibilityLabel={`Couleur ${i + 1}`}
+                accessibilityState={{ selected: i === profile.avatar.color }}
+                onPress={() =>
+                  save({ avatar: { ...profile.avatar, color: i } })
+                }
+                style={[
+                  styles.swatch,
+                  { backgroundColor: c },
+                  i === profile.avatar.color && styles.swatchOn,
+                ]}
+              />
+            ))}
+          </View>
+
+          <PrimaryButton title="OK" onPress={() => setPicking(false)} />
+        </ScrollView>
+      </Modal>
 
       {error && <Text style={ui.error}>{error}</Text>}
       <Text style={ui.muted}>
@@ -148,6 +180,20 @@ export function ProfileScreen({
 const makeStyles = (c: Colors) =>
   StyleSheet.create({
     preview: { alignItems: 'center', gap: 8, paddingVertical: 8 },
+    sheet: { paddingTop: 24 },
+    edit: {
+      position: 'absolute',
+      right: 0,
+      bottom: 0,
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: c.primary,
+      borderWidth: 2,
+      borderColor: c.background,
+    },
     center: { textAlign: 'center' },
     bio: { minHeight: 64, textAlignVertical: 'top' },
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

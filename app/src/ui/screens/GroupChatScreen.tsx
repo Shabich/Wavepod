@@ -21,7 +21,7 @@ import {
   PrimaryButton,
   ProfileAvatar,
 } from '../components';
-import { timeLabel } from '../format';
+import { timeLabel, remainingLabel } from '../format';
 import { useLink } from '../hooks';
 import { MapPin } from 'lucide-react-native';
 import { currentPosition } from '../../location/gps';
@@ -243,9 +243,7 @@ export function GroupChatScreen({
           />
         </View>
         {used > MAX_GROUP_TEXT - 30 && (
-          <Text style={ui.muted}>
-            {MAX_GROUP_TEXT - used} caractères restants
-          </Text>
+          <Text style={ui.muted}>{remainingLabel(MAX_GROUP_TEXT - used)}</Text>
         )}
       </View>
     </KeyboardAvoidingView>

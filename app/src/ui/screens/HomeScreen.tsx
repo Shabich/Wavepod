@@ -10,7 +10,6 @@ import type { Avatar } from '../../profile/avatar';
 import { lastSeenLabel } from '../format';
 import { useEngineTick, useLink, useModuleState } from '../hooks';
 import type { Navigate } from '../navigation';
-import { MetaRepository } from '../../storage/meta';
 import { useStyles, useTheme, type Colors } from '../theme';
 
 const MODULE_LABEL = {
@@ -37,11 +36,6 @@ export function HomeScreen({ s, go }: { s: AppServices; go: Navigate }) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
   const [pending, setPending] = useState<Record<string, number>>({});
-  const [steps, setSteps] = useState<{
-    name: boolean;
-    module: boolean;
-    contact: boolean;
-  } | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -58,28 +52,6 @@ export function HomeScreen({ s, go }: { s: AppServices; go: Navigate }) {
         ).length;
       }
       setPending(counts);
-
-      // "Pour commencer" until the three steps were done once.
-      const meta = new MetaRepository(s.db);
-      if ((await meta.get('onboarding_done')) === '1') {
-        setSteps(null);
-        return;
-      }
-      const status = await s.modules.status();
-      const done = {
-        name: (await s.contacts.displayName()) !== '',
-        module:
-          status !== null &&
-          status.firmware !== 'too-old' &&
-          status.plan.changes.length === 0,
-        contact: list.length > 0,
-      };
-      if (done.name && done.module && done.contact) {
-        await meta.set('onboarding_done', '1');
-        setSteps(null);
-      } else {
-        setSteps(done);
-      }
     })();
   }, [s, tick, moduleState, groupsTick]);
 
@@ -102,27 +74,6 @@ export function HomeScreen({ s, go }: { s: AppServices; go: Navigate }) {
       </View>
 
       <LinkBanner state={link.state} since={link.since} />
-
-      {steps && (
-        <View style={ui.card}>
-          <Text style={ui.heading}>Pour commencer</Text>
-          <Step
-            done={steps.name}
-            label="Crée ton profil"
-            onPress={() => go({ name: 'profile' })}
-          />
-          <Step
-            done={steps.module}
-            label="Connecte et configure ton module"
-            onPress={() => go({ name: 'module' })}
-          />
-          <Step
-            done={steps.contact}
-            label="Ajoute ton premier contact"
-            onPress={() => go({ name: 'addContact' })}
-          />
-        </View>
-      )}
 
       <Pressable
         accessibilityRole="button"
@@ -254,29 +205,8 @@ export function HomeScreen({ s, go }: { s: AppServices; go: Navigate }) {
   );
 }
 
-function Step({
-  done,
-  label,
-  onPress,
-}: {
-  done: boolean;
-  label: string;
-  onPress: () => void;
-}) {
-  const { ui } = useTheme();
-  const styles = useStyles(makeStyles);
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} disabled={done}>
-      <Text style={[ui.body, done && styles.stepDone]}>
-        {done ? '✓' : '○'} {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 const makeStyles = (c: Colors) =>
   StyleSheet.create({
-    stepDone: { color: c.textMuted, textDecorationLine: 'line-through' },
     flex: { flex: 1 },
     module: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     dot: {
