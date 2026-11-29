@@ -21,7 +21,15 @@ export const FONTSTACKS = [
   'Noto Sans Medium',
   'Noto Sans Italic',
 ];
-export const FONT_RANGES = ['0-255', '256-511', '8192-8447'];
+/** Latin, Latin extended, combining accents, Greek, Cyrillic, punctuation. */
+export const FONT_RANGES = [
+  '0-255',
+  '256-511',
+  '512-767',
+  '768-1023',
+  '1024-1279',
+  '8192-8447',
+];
 
 export interface RegionEntry {
   id: string;
@@ -117,7 +125,7 @@ export class RegionStore {
   ): Promise<InstalledRegion> {
     const root = this.files.rootDir();
     await this.files.mkdir(root);
-    await this.installFonts();
+    await this.ensureFonts();
     const path = `${root}/${region.id}.pmtiles`;
     const tmp = `${path}.part`;
     await this.files.remove(tmp).catch(() => undefined);
@@ -154,7 +162,8 @@ export class RegionStore {
     return hits[0] ?? null;
   }
 
-  private async installFonts() {
+  /** Downloads missing glyph files (new ranges reach older installs this way). */
+  async ensureFonts() {
     for (const stack of FONTSTACKS) {
       const dir = `${this.fontsDir}/${stack}`;
       await this.files.mkdir(dir);

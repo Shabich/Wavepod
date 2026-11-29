@@ -3,6 +3,7 @@ const Null = () => null;
 module.exports = new Proxy(
   {
     __esModule: true,
+    LogManager: { onLog: () => undefined },
     LocationManager: {
       requestPermissions: async () => false,
       getCurrentPosition: async () => undefined,

@@ -128,13 +128,13 @@ describe('region store', () => {
     expect(files.disk.has('/docs/maps/fonts/Noto Sans Regular/0-255.pbf')).toBe(
       true,
     );
-    expect(files.downloads.filter(u => u.endsWith('.pbf'))).toHaveLength(9);
+    expect(files.downloads.filter(u => u.endsWith('.pbf'))).toHaveLength(18);
     expect(files.downloads).toContain(
       `${MAPS_RELEASE}/font-Noto-Sans-Regular-0-255.pbf`,
     );
     expect(progress.at(-1)).toBe(1);
     await s.install(isere);
-    expect(files.downloads.filter(u => u.endsWith('.pbf'))).toHaveLength(9); // fonts reused
+    expect(files.downloads.filter(u => u.endsWith('.pbf'))).toHaveLength(18); // fonts reused
     expect((await s.installed()).map(x => x.code)).toEqual(['74', '38']);
   });
 

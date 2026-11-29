@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import {
   Camera,
+  LogManager,
   Map,
   Marker,
   type CameraRef,
@@ -20,6 +21,10 @@ import {
 import type { MapFocus, Navigate } from '../navigation';
 import { Header, PrimaryButton } from '../components';
 import { useStyles, useTheme, type Colors } from '../theme';
+
+// A label using a script we do not ship glyphs for is drawn without it:
+// not worth an error on screen.
+LogManager.onLog(e => /glyph range/i.test(e.message));
 
 export function MapScreen({
   s,
@@ -45,6 +50,8 @@ export function MapScreen({
       ? s.maps.regionFor(focus.latitude, focus.longitude)
       : s.maps.installed().then(list => list[0] ?? null);
     pick.then(setRegion).catch(() => setRegion(null));
+    // Best effort: offline, the map simply keeps the glyphs it has.
+    s.maps.ensureFonts().catch(() => undefined);
   }, [s, focus]);
 
   const style = useMemo(

@@ -49,7 +49,7 @@ done < "$OUT/list.txt"
 
 # Glyphs (Noto Sans, SIL OFL) from protomaps/basemaps-assets, flat asset names.
 for stack in "Noto Sans Regular" "Noto Sans Medium" "Noto Sans Italic"; do
-  for range in 0-255 256-511 8192-8447; do
+  for range in 0-255 256-511 512-767 768-1023 1024-1279 8192-8447; do
     f="$OUT/font-${stack// /-}-$range.pbf"
     [ -s "$f" ] || curl -sfL -o "$f" \
       "https://raw.githubusercontent.com/protomaps/basemaps-assets/main/fonts/${stack// /%20}/$range.pbf"
