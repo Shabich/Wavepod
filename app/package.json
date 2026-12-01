@@ -14,6 +14,8 @@
     "sim:stop": "tools/sim/stop-nodes.sh",
     "sim:test": "tsx tools/sim/two-node-test.ts",
     "ios:release": "react-native run-ios --mode Release",
+    "ipa": "tools/ipa/build-ipa.sh",
+    "apk": "tools/ipa/build-apk.sh",
     "maps:build": "tools/maps/build-regions.sh"
   },
   "dependencies": {
